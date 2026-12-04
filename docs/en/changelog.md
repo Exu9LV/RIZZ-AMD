@@ -4,10 +4,12 @@
 
 - **New launcher `rizz-amd.exe`** replaces the old WPF launcher: nine pages exposing every runtime knob (display, quality, pipelines, memory, threads, upload, advanced), live hardware preflight, and a custom-painted dark UI with no external runtime requirement (.NET Framework 4.8, built into Windows).
 - **My PC page** — reads CPU cores/threads, GPU, VRAM, RAM, free virtual memory, pagefile and Windows build, then one-click **Auto configuration** picks the profile, worker counts, warm-up jobs and segment tightness for that machine (personal toggles and the game path are preserved).
+- **AMD & FSR page** — FidelityFX upscaler on/off, upscaler mode (the title's own `6` vs FidelityFX `7`), FidelityFX and render scale (0.5–1.0), FSR 4K mode, output-resolution override, RDNA shader-path toggles, GPU adapter match and the D3D12 debug layer. The console model is selectable and passed as `--console series-s|series-x` (Series X is required for FSR 4K).
 - **Presets**: Main · Native, Main · FG 2x and Safe · 8–12 GB. The active preset is highlighted only while its values still match.
 - **Settings pipeline**: `config.bat` (game target), `rizz_config.bat` (all settings, written on save), `custom_env.bat` (raw extras, sourced last).
 - **CLI**: `--no-gui`, `--fg` / `--nofg`, `--main` / `--safe`, `--warm`, `--dump`, `--no-pause`, `--no-wait`, `--help`; `rizz-amd.exe --reset` restores defaults.
 - **Tools**: shader warm-up with configurable workers, SHA-256 verification against `SHA256SUMS.txt`, sanitized diagnostics export, save backup, 16–32 GB pagefile helper.
+- **Warm-up fixes**: one console per click (double-click guard), and the engine call is now correct — "All pipelines" runs `warm --jobs N` (there is no `--all` flag), "Used pipelines" keeps `--used`.
 - **HUD credit** now points to `GITHUB.COM/EXU9LV/RIZZ-AMD`.
 - **Rebrand**: `RIZZ_XEN.exe` → `RIZZ_AMD.exe`, `RIZZ XEN.bat` → `rizz-amd.bat`, and every embedded `RAZDA4A XEN` string in the runtime replaced with `RIZZ AMD`.
 

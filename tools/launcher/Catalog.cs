@@ -19,6 +19,7 @@ namespace RizzAmd
         public string Unit = "";
         public string[] Values;
         public string[] Labels;
+        public bool SkipWhenEmpty;
     }
 
     internal sealed class PageDef
@@ -52,6 +53,7 @@ namespace RizzAmd
             new PageDef("system",   "My PC",                "Detected hardware and one-click auto configuration."),
             new PageDef("game",     "Game & Launch",        "Pick the target executable and how the runtime starts."),
             new PageDef("display",  "Display & Frame Gen",  "Frame generation, pacing, sync and on-screen overlays."),
+            new PageDef("fsr",      "AMD & FSR",            "FidelityFX upscaling, FSR 4K and RDNA shader paths."),
             new PageDef("quality",  "Rendering Quality",    "Ambient light, texture streaming and scalar behaviour."),
             new PageDef("pipeline", "Shaders & Pipelines",  "PSO caches, shader warm-up and worker budgets."),
             new PageDef("memory",   "Memory & VRAM",        "Residency, staging budgets, idle trims and pools."),
@@ -81,9 +83,24 @@ namespace RizzAmd
 
         private static Option Auto(string key, string page, string label, string desc)
         {
-            return Add(new Option { Key = key, Page = page, Label = label, Desc = desc, Kind = OptKind.NumberAuto, Def = "" });
+            return Add(new Option { Key = key, Page = page, Label = label, Desc = desc, Kind = OptKind.NumberAuto, Def = "", SkipWhenEmpty = true });
         }
 
+        private static Option Tri(string key, string page, string label, string desc)
+        {
+            return Add(new Option
+            {
+                Key = key, Page = page, Label = label, Desc = desc, Kind = OptKind.Choice, Def = "",
+                Values = new string[] { "", "0", "1" },
+                Labels = new string[] { "Auto", "Off", "On" },
+                SkipWhenEmpty = true
+            });
+        }
+
+        private static Option TxtAuto(string key, string page, string label, string desc)
+        {
+            return Add(new Option { Key = key, Page = page, Label = label, Desc = desc, Kind = OptKind.Text, Def = "", SkipWhenEmpty = true });
+        }
         private static Option Txt(string key, string page, string label, string desc, string def)
         {
             return Add(new Option { Key = key, Page = page, Label = label, Desc = desc, Kind = OptKind.Text, Def = def });
@@ -96,7 +113,7 @@ namespace RizzAmd
 
         private static Option Sel(string key, string page, string label, string desc, string def, string[] values, string[] labels)
         {
-            return Add(new Option { Key = key, Page = page, Label = label, Desc = desc, Kind = OptKind.Choice, Def = def, Values = values, Labels = labels });
+            return Add(new Option { Key = key, Page = page, Label = label, Desc = desc, Kind = OptKind.Choice, Def = def, Values = values, Labels = labels, SkipWhenEmpty = (def.Length == 0) });
         }
 
         static Catalog()
@@ -117,15 +134,33 @@ namespace RizzAmd
             Tog("VICTORY_FRAMEGEN_HUDLESS", "display", "HUD-less FG capture", "Keeps the FPS HUD out of generated frames.", "1");
             Tog("VICTORY_ALLOW_TEARING", "display", "Allow tearing", "Lets the frame rate rise past the display refresh rate.", "1");
             Tog("VICTORY_VSYNC", "display", "Vertical sync", "Forces vsync. Usually off when tearing is allowed.", "0");
-            Num("VICTORY_FRAME_INTERVAL_MS", "display", "Frame interval cap", "0 = uncapped. 16 ms is roughly a 60 FPS ceiling.", "0", 0, 33, 1, "ms");
+            Num("VICTORY_FRAME_INTERVAL_MS", "display", "Frame interval cap", "0 = uncapped; 16 ms is about 60 FPS, 1000 ms = 1 FPS.", "0", 0, 1000, 1, "ms");
             Num("VICTORY_TITLE_FPS", "display", "Title-bar FPS refresh", "How often the window title FPS is refreshed. 0 = off.", "60", 0, 240, 5, "");
             Tog("VICTORY_PANEL", "display", "FPS / frame-time HUD", "Built-in telemetry overlay. Press F3 in game to toggle.", "1");
             Sel("VICTORY_PANEL_POS", "display", "HUD position", "Corner used by the telemetry overlay.", "top-right",
                 new string[] { "top-right", "top-left", "bottom-right", "bottom-left" },
                 new string[] { "Top right", "Top left", "Bottom right", "Bottom left" });
 
+            // ----------------------------------------------------------- amd / fsr
+            Sel("RIZZ_CONSOLE", "fsr", "Console model", "Series X unlocks 4K FSR and a larger memory budget; Series S stays tight.", "series-s",
+                new string[] { "series-s", "series-x" }, new string[] { "Series S (default)", "Series X" });
+            Tog("VICTORY_FSR_PC", "fsr", "FSR upscaler", "FidelityFX Super Resolution post pass (uses the bundled fidelityfx DLLs).", "1");
+            Sel("VICTORY_UPSCALER", "fsr", "Upscaler", "6 = the title's own upscaler, 7 = FidelityFX. Auto = engine default.", "",
+                new string[] { "", "6", "7" }, new string[] { "Auto", "Title's own (6)", "FidelityFX (7)" });
+            TxtAuto("VICTORY_FFX_SCALE", "fsr", "FidelityFX scale", "0.5 to 1.0; empty = engine default.");
+            TxtAuto("VICTORY_RENDER_SCALE", "fsr", "Render scale", "0.5 to 1.0 internal render scale; empty = engine default.");
+            Sel("VICTORY_FSR_4K", "fsr", "FSR 4K mode", "Quality, balanced or performance. Needs Series X and 3840x2160 output.", "0",
+                new string[] { "0", "quality", "balanced", "performance" }, new string[] { "Off (0)", "Quality", "Balanced", "Performance" });
+            Sel("VICTORY_OUTPUT", "fsr", "Output resolution", "Overrides the title's output mode; Auto = the title's own.", "",
+                new string[] { "", "1920x1080", "2560x1440", "1280x720", "1664x936", "3840x2160" },
+                new string[] { "Auto", "1920x1080", "2560x1440", "1280x720", "1664x936", "3840x2160" });
+            Tri("VICTORY_RDNA_FLOAT", "fsr", "RDNA float paths", "Native RDNA float codegen in translated shaders.");
+            Tri("VICTORY_SHADER_OPT", "fsr", "Shader optimisation", "Extra optimisation pass over generated shaders.");
+            Tri("VICTORY_F16_NEAREST", "fsr", "FP16 nearest filtering", "Nearest sampling for FP16 textures.");
+            Tri("VICTORY_GROUP_SYNC", "fsr", "Group sync", "Group-wide synchronisation in translated shaders.");
+            TxtAuto("VICTORY_D3D12_ADAPTER", "fsr", "GPU adapter match", "Name substring, e.g. RX 6700 XT. Empty = default adapter.");
+            Tri("VICTORY_D3D12_DEBUG", "fsr", "D3D12 debug layer", "Validation layer for diagnostics; very slow.");
             // ------------------------------------------------------------- quality
-            Tog("VICTORY_FSR_PC", "quality", "FSR upscaler", "Enables the FidelityFX Super Resolution post pass.", "1");
             Txt("VICTORY_AMBIENT", "quality", "Ambient light", "Scene ambient multiplier (float).", "0.75");
             Txt("VICTORY_AMBIENT_AIR", "quality", "Ambient light: air", "Aerial / sky ambient multiplier (float).", "1.5");
             Txt("VICTORY_AMBIENT_REFLECT", "quality", "Ambient light: reflections", "Reflection ambient multiplier (float).", "1.0");

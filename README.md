@@ -40,7 +40,8 @@ Every setting the runtime reads is available in the UI and persisted to disk, so
 - **My PC** — detects your CPU, GPU, VRAM, RAM, pagefile and Windows build, then **Auto configuration** picks the profile, worker counts and budgets for this exact machine.
 - **Game & Launch** — target executable, extra command-line arguments, intro skip, PC input, shader warm-up jobs.
 - **Display & Frame Gen** — FSR 3.1.6 frame generation, EMA smoothing, look-ahead, submitted frames, HUD-less capture, tearing / VSync, frame-interval cap, FPS HUD and its corner.
-- **Rendering Quality** — FSR upscaler, ambient light multipliers, scalar splits, texture streaming timings and texture budgets.
+- **AMD & FSR** — FidelityFX upscaler, upscaler mode (the title's own vs FidelityFX), FidelityFX and render scale, FSR 4K mode, output resolution, RDNA shader paths, GPU adapter match and the D3D12 debug layer.
+- **Rendering Quality** — ambient light multipliers, scalar splits, texture streaming timings and texture budgets.
 - **Shaders & Pipelines** — skip hash, pipeline library cache, save interval, worker threads and every wait cap.
 - **Memory & VRAM** — residency, segment tightness, staging / window / scratch budgets, idle trims, lists and pools.
 - **Threads & CPU** — worker pool sizes, lane/core binding, affinity virtualisation, spinning, join parts, write-combine memory.
@@ -53,6 +54,10 @@ The sidebar also shows a live hardware preflight (GPU, VRAM, RAM) and warns you 
 ![My PC page with auto configuration](docs/screenshots/launcher-system.png)
 
 ![Display and frame generation page](docs/screenshots/launcher-display.png)
+
+![AMD and FSR page](docs/screenshots/launcher-amd.png)
+
+Console model (`Series S` / `Series X`) is selectable and is passed to the runtime as `--console`; FSR 4K additionally needs Series X and a 3840×2160 output mode. Vulkan is not a Windows path for this runtime — it renders through Direct3D 12; on Linux the same binary runs through Proton/VKD3D.
 
 ## Presets
 

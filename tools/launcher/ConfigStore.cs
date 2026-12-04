@@ -141,7 +141,7 @@ namespace RizzAmd
             foreach (Option o in Catalog.All)
             {
                 string v = Get(values, o.Key);
-                if (o.Kind == OptKind.NumberAuto && v.Trim().Length == 0) continue;
+                if (o.SkipWhenEmpty && v.Trim().Length == 0) continue;
                 lines.Add("set \"" + o.Key + "=" + Escape(v) + "\"");
             }
             lines.Add("");

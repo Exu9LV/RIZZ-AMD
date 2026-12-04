@@ -66,6 +66,7 @@ if /I "%PRESET%"=="main" call :set_main
 :presets_done
 if defined CLI_FG call :set_fg
 
+if /I not "%RIZZ_CONSOLE%"=="series-x" set "RIZZ_CONSOLE=series-s"
 call :apply_dirs
 
 REM Frame generation requires single-frame submits and look-ahead off.
@@ -90,16 +91,16 @@ set "FG_LABEL=OFF (pure native)"
 if "%RIZZ_FRAMEGEN%"=="1" set "FG_LABEL=ON (FSR 3.1.6 HUDLess 2x)"
 
 echo ============================================================================
-echo  RIZZ AMD  ^|  Wave 14 - Stage 3.8  ^|  profile: %RIZZ_PROFILE%
+echo  RIZZ AMD  ^|  Wave 14 - Stage 3.8  ^|  profile: %RIZZ_PROFILE%  ^|  console: %RIZZ_CONSOLE%
 echo  Frame generation: %FG_LABEL%
 echo  Controls: F2 or ~ = mouse look  ^|  F3 = FPS HUD
 echo ============================================================================
 
 pushd "%ROOT%"
 if "%NO_WAIT%"=="1" (
-    start "" /B /ABOVENORMAL "%ROOT%\RIZZ_AMD.exe" run --console series-s "%GAME_EXE%" --execute %RIZZ_EXTRA_ARGS%
+    start "" /B /ABOVENORMAL "%ROOT%\RIZZ_AMD.exe" run --console %RIZZ_CONSOLE% "%GAME_EXE%" --execute %RIZZ_EXTRA_ARGS%
 ) else (
-    start "" /WAIT /B /ABOVENORMAL "%ROOT%\RIZZ_AMD.exe" run --console series-s "%GAME_EXE%" --execute %RIZZ_EXTRA_ARGS%
+    start "" /WAIT /B /ABOVENORMAL "%ROOT%\RIZZ_AMD.exe" run --console %RIZZ_CONSOLE% "%GAME_EXE%" --execute %RIZZ_EXTRA_ARGS%
 )
 popd
 if "%NO_PAUSE%"=="0" pause
@@ -170,6 +171,7 @@ REM ============================================================================
 :set_defaults
 set "RIZZ_PROFILE=main-native"
 set "RIZZ_FRAMEGEN=0"
+set "RIZZ_CONSOLE=series-s"
 set "RIZZ_EXTRA_ARGS="
 set "RIZZ_WARM_JOBS=6"
 set "RIZZ_WARM_MODE=used"

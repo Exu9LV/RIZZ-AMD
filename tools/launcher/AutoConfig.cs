@@ -14,7 +14,7 @@ namespace RizzAmd
 
         private static readonly string[] KeepPersonal =
         {
-            "RIZZ_EXTRA_ARGS", "RIZZ_WARM_MODE", "VICTORY_SKIP_INTRO",
+            "RIZZ_EXTRA_ARGS", "RIZZ_WARM_MODE", "RIZZ_CONSOLE", "VICTORY_SKIP_INTRO",
             "VICTORY_KBM_PC", "VICTORY_PANEL", "VICTORY_PANEL_POS"
         };
 

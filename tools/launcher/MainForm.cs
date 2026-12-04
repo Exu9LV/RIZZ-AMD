@@ -24,7 +24,7 @@ namespace RizzAmd
         private const int CardX = 22;
         private const int CardW = ContentW - 44;
 
-        private static readonly string[] DecimalKeys = { "VICTORY_AMBIENT", "VICTORY_AMBIENT_AIR", "VICTORY_AMBIENT_REFLECT" };
+        private static readonly string[] DecimalKeys = { "VICTORY_AMBIENT", "VICTORY_AMBIENT_AIR", "VICTORY_AMBIENT_REFLECT", "VICTORY_FFX_SCALE", "VICTORY_RENDER_SCALE" };
         private static readonly string[] NonPresetKeys = { "RIZZ_EXTRA_ARGS", "RIZZ_WARM_JOBS", "RIZZ_WARM_MODE" };
 
         private readonly string _root;
@@ -50,6 +50,8 @@ namespace RizzAmd
         private RzToggle _aheadToggle;
         private RzSlider _submitSlider;
         private RzTextArea _envArea;
+        private Process _warmProcess;
+        private DateTime _warmStarted = DateTime.MinValue;
 
         private sealed class Row
         {
@@ -318,6 +320,7 @@ namespace RizzAmd
             if (_pageId == "system") BuildSystemPage();
             else if (_pageId == "game") BuildGamePage();
             else if (_pageId == "display") BuildDisplayPage();
+            else if (_pageId == "fsr") BuildFsrPage();
             else if (_pageId == "quality") BuildQualityPage();
             else if (_pageId == "pipeline") BuildPipelinePage();
             else if (_pageId == "memory") BuildMemoryPage();
@@ -476,6 +479,35 @@ namespace RizzAmd
             AddCard("Overlay & input", rows);
         }
 
+        private void BuildFsrPage()
+        {
+            List<Row> rows = new List<Row>();
+            rows.Add(RowOf("RIZZ_CONSOLE"));
+            rows.Add(RowOf("VICTORY_FSR_PC"));
+            rows.Add(RowOf("VICTORY_UPSCALER"));
+            rows.Add(RowOf("VICTORY_FFX_SCALE"));
+            rows.Add(RowOf("VICTORY_RENDER_SCALE"));
+            rows.Add(RowOf("VICTORY_FSR_4K"));
+            rows.Add(RowOf("VICTORY_OUTPUT"));
+            AddCard("FidelityFX Super Resolution", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_RDNA_FLOAT"));
+            rows.Add(RowOf("VICTORY_SHADER_OPT"));
+            rows.Add(RowOf("VICTORY_F16_NEAREST"));
+            rows.Add(RowOf("VICTORY_GROUP_SYNC"));
+            AddCard("RDNA shader paths", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_D3D12_ADAPTER"));
+            rows.Add(RowOf("VICTORY_D3D12_DEBUG"));
+            AddCard("Adapter & diagnostics", rows);
+
+            AddNoteCard("About Vulkan",
+                "This runtime renders through Direct3D 12 and has no Vulkan backend on Windows, so a Vulkan switch would do nothing. " +
+                "On Linux the same binary runs through Proton/VKD3D - see launch_linux_proton.sh, which also applies the VKD3D DLL overrides.\r\n\r\n" +
+                "FSR 4K additionally needs console model Series X and a 3840x2160 output mode.");
+        }
         private void BuildQualityPage()
         {
             List<Row> rows = new List<Row>();
@@ -915,11 +947,18 @@ namespace RizzAmd
                 }
                 else if (o.Kind == OptKind.Text && IsDecimal(o.Key))
                 {
+                    if (v.Length == 0) continue;
                     double d;
                     if (!double.TryParse(v.Replace(',', '.'), System.Globalization.NumberStyles.Float,
                         System.Globalization.CultureInfo.InvariantCulture, out d))
                     {
                         SetStatus(o.Label + ": enter a number such as 0.75.", Theme.Danger);
+                        Navigate(o.Page);
+                        return false;
+                    }
+                    if ((o.Key == "VICTORY_FFX_SCALE" || o.Key == "VICTORY_RENDER_SCALE") && (d < 0.5 || d > 1.0))
+                    {
+                        SetStatus(o.Label + ": expected 0.5 to 1.0.", Theme.Danger);
                         Navigate(o.Page);
                         return false;
                     }
@@ -1021,8 +1060,38 @@ namespace RizzAmd
 
         private void WarmShaders()
         {
+            if (_warmProcess != null && !_warmProcess.HasExited)
+            {
+                SetStatus("Shader warm-up is already running in its console window.", Theme.Warn);
+                return;
+            }
+            if ((DateTime.UtcNow - _warmStarted).TotalSeconds < 3)
+            {
+                SetStatus("Shader warm-up was just started - give it a moment.", Theme.Warn);
+                return;
+            }
             if (!SaveAll()) return;
-            RunBatch("warm_shaders.bat", "Shader warm-up");
+
+            string path = Path.Combine(_root, "warm_shaders.bat");
+            if (!File.Exists(path))
+            {
+                SetStatus("warm_shaders.bat is missing next to the launcher.", Theme.Danger);
+                return;
+            }
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("cmd.exe", "/c \"\"" + path + "\"\"");
+                psi.UseShellExecute = true;
+                psi.WorkingDirectory = _root;
+                psi.WindowStyle = ProcessWindowStyle.Normal;
+                _warmProcess = Process.Start(psi);
+                _warmStarted = DateTime.UtcNow;
+                SetStatus("Shader warm-up started in a console window.", Theme.AccentHot);
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Shader warm-up failed: " + ex.Message, Theme.Danger);
+            }
         }
 
         private void RunBatch(string file, string label)
