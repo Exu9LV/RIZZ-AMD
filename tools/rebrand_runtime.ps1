@@ -43,7 +43,23 @@ if (-not $Verify) {
             }
         }
     }
-    if ($total -gt 0) {
+    # The HUD credit line is one fixed-width string: rewrite the whole slot so the
+    # org name can shrink without leaving gaps inside the URL.
+    $creditOldText = 'RIZZ AMD    | GITHUB.COM/CROSSDUCKING/RIZZ-AMD   '
+    $creditNewText = 'RIZZ AMD | GITHUB.COM/EXU9LV/RIZZ-AMD'
+    if ($creditNewText.Length -gt $creditOldText.Length) { throw 'Credit replacement would overflow the string slot.' }
+    $creditNewText = $creditNewText.PadRight($creditOldText.Length)
+    foreach ($enc in $encodings) {
+        $needle = $latin1.GetString($enc.GetBytes($creditOldText))
+        $repl = $latin1.GetString($enc.GetBytes($creditNewText))
+        $pattern = [System.Text.RegularExpressions.Regex]::Escape($needle)
+        $count = ([System.Text.RegularExpressions.Regex]::Matches($text, $pattern)).Count
+        if ($count -gt 0) {
+            $text = [System.Text.RegularExpressions.Regex]::Replace($text, $pattern, $repl)
+            Write-Host ("  credit line  [{0}] x{1}" -f $enc.WebName, $count)
+            $total += $count
+        }
+    }    if ($total -gt 0) {
         [System.IO.File]::WriteAllBytes($Path, $latin1.GetBytes($text))
         Write-Host "Rebranded $total occurrence(s) in $Path"
     } else {
@@ -64,5 +80,6 @@ foreach ($m in $map) {
         }
     }
 }
-if ($failed) { throw "Verification failed: RAZDA4A strings remain in $Path" }
-Write-Host "Verified: no RAZDA4A strings remain in $Path"
+if (([System.Text.RegularExpressions.Regex]::Matches($text, [System.Text.RegularExpressions.Regex]::Escape($latin1.GetString([System.Text.Encoding]::ASCII.GetBytes("CROSSDUCKING"))))).Count -gt 0) { Write-Host "  still present: CROSSDUCKING"; $failed = $true }
+if ($failed) { throw "Verification failed: old branding strings remain in $Path" }
+Write-Host "Verified: no RAZDA4A / CROSSDUCKING strings remain in $Path"

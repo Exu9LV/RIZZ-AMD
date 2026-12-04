@@ -30,6 +30,7 @@ if not exist "tools\launcher\app.ico" (
   "tools\launcher\Theme.cs" ^
   "tools\launcher\Widgets.cs" ^
   "tools\launcher\Catalog.cs" ^
+  "tools\launcher\AutoConfig.cs" ^
   "tools\launcher\ConfigStore.cs" ^
   "tools\launcher\Hardware.cs" ^
   "tools\launcher\MainForm.cs" ^

@@ -70,8 +70,11 @@ namespace RizzAmd
             _gameExe = gameExe;
             _customEnv = customEnv;
 
+            bool firstRun = !File.Exists(Path.Combine(_root, ConfigStore.SettingsFile));
             BuildChrome();
-            Navigate(startPage == null || startPage.Length == 0 ? "game" : startPage);
+            string page = startPage;
+            if (page == null || page.Length == 0) page = firstRun ? "system" : "game";
+            Navigate(page);
         }
 
         // ------------------------------------------------------------- chrome
@@ -312,7 +315,8 @@ namespace RizzAmd
             _submitSlider = null;
             _envArea = null;
 
-            if (_pageId == "game") BuildGamePage();
+            if (_pageId == "system") BuildSystemPage();
+            else if (_pageId == "game") BuildGamePage();
             else if (_pageId == "display") BuildDisplayPage();
             else if (_pageId == "quality") BuildQualityPage();
             else if (_pageId == "pipeline") BuildPipelinePage();
@@ -326,6 +330,87 @@ namespace RizzAmd
             _page.ResumeLayout();
             _scroll.SetContentHeight(_page.Height);
             UpdatePresetChips();
+        }
+
+        private void BuildSystemPage()
+        {
+            AutoPlan plan = AutoPlan.Build(_hw, _values);
+
+            RzButton apply = new RzButton("Apply auto configuration", BtnStyle.Accent, 220, 38);
+            apply.Click += delegate { ApplyAutoConfig(); };
+            RzButton rescan = new RzButton("Re-scan", BtnStyle.Ghost, 110, 38);
+            rescan.Click += delegate
+            {
+                _hw = Hardware.Probe();
+                RebuildPage();
+                SetStatus("Hardware re-scanned: " + _hw.GpuName + ", " + _hw.RamGb.ToString("0.#") + " GB RAM", Theme.AccentHot);
+            };
+            AddTextCard("Auto configuration",
+                "Recommended: " + plan.Title + "\r\n" + plan.SummaryText(), Theme.Text,
+                new RzButton[] { apply, rescan }, 0);
+
+            List<Row> rows = new List<Row>();
+            rows.Add(InfoRow("Processor", _hw.CpuName + "  \u00b7  " + _hw.PhysicalCores + "C / " + _hw.LogicalCores + "T"));
+            rows.Add(InfoRow("Graphics", _hw.GpuName));
+            rows.Add(InfoRow("Video memory", _hw.VramGb > 0 ? _hw.VramGb.ToString("0.#") + " GB" : "not detected"));
+            rows.Add(InfoRow("System memory", _hw.RamGb.ToString("0.#") + " GB"));
+            rows.Add(InfoRow("Free virtual memory", _hw.FreeVirtualGb.ToString("0.#") + " GB"));
+            rows.Add(InfoRow("Pagefile", _hw.Pagefile));
+            rows.Add(InfoRow("Windows", _hw.OsName));
+            AddCard("Detected hardware", rows);
+
+            bool healthy = plan.Warnings.Count == 0;
+            AddTextCard(healthy ? "Checks" : "Checks \u2014 attention needed",
+                plan.WarningText(), healthy ? Theme.Success : Theme.Warn, new RzButton[0], 0);
+        }
+        private Row InfoRow(string title, string value)
+        {
+            Row r = new Row();
+            r.Label = new RzRowText(title, "", 400);
+            r.Editor = new RzInfo(value, 350);
+            r.Height = 44;
+            return r;
+        }
+
+        private void AddTextCard(string title, string text, Color color, RzButton[] buttons, int minBodyHeight)
+        {
+            Label l = new Label();
+            l.AutoSize = false;
+            l.BackColor = Theme.Card;
+            l.ForeColor = color;
+            l.Font = Theme.Small;
+            l.UseMnemonic = false;
+            l.Text = text;
+            Size sz = TextRenderer.MeasureText(text, Theme.Small, new Size(784, 2000),
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            int bodyH = Math.Max(minBodyHeight, sz.Height + 6);
+            l.Size = new Size(784, bodyH);
+
+            int buttonsH = buttons.Length > 0 ? 52 : 0;
+            int h = 46 + bodyH + buttonsH + 12;
+            RzCard card = new RzCard(title, CardW, h);
+            card.Location = new Point(CardX, _cy);
+            l.Location = new Point(20, 46);
+            card.Controls.Add(l);
+            int bx = 20;
+            foreach (RzButton b in buttons)
+            {
+                b.Location = new Point(bx, 46 + bodyH + 8);
+                b.BackColor = Theme.Card;
+                card.Controls.Add(b);
+                bx += b.Width + 10;
+            }
+            _page.Controls.Add(card);
+            _cy += h + 14;
+        }
+
+        private void ApplyAutoConfig()
+        {
+            AutoPlan plan = AutoPlan.Build(_hw, _values);
+            foreach (KeyValuePair<string, string> kv in plan.Values) _values[kv.Key] = kv.Value;
+            _values["RIZZ_PROFILE"] = plan.PresetKey;
+            RebuildPage();
+            SetStatus("Auto applied: " + plan.Title + " \u2014 press Launch or Save", Theme.Success);
         }
 
         private void BuildGamePage()
@@ -788,6 +873,7 @@ namespace RizzAmd
         /// <summary>Applies a preset by key (used by the --shot review mode).</summary>
         public void ApplyPresetByKey(string key)
         {
+            if (key == "auto") { ApplyAutoConfig(); return; }
             foreach (PresetDef p in Catalog.Presets())
             {
                 if (p.Key == key) { ApplyPreset(p); return; }

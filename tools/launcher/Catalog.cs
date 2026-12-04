@@ -49,6 +49,7 @@ namespace RizzAmd
 
         public static readonly PageDef[] Pages = new PageDef[]
         {
+            new PageDef("system",   "My PC",                "Detected hardware and one-click auto configuration."),
             new PageDef("game",     "Game & Launch",        "Pick the target executable and how the runtime starts."),
             new PageDef("display",  "Display & Frame Gen",  "Frame generation, pacing, sync and on-screen overlays."),
             new PageDef("quality",  "Rendering Quality",    "Ambient light, texture streaming and scalar behaviour."),
@@ -308,6 +309,18 @@ namespace RizzAmd
             return p;
         }
 
+        private static readonly string[] TuningKeys =
+        {
+            "RIZZ_EXTRA_ARGS", "RIZZ_WARM_JOBS", "RIZZ_WARM_MODE",
+            "VICTORY_THIN_THREADS", "VICTORY_LAND_THREADS"
+        };
+
+        private static bool IsTuningKey(string key)
+        {
+            foreach (string k in TuningKeys) if (k == key) return true;
+            return false;
+        }
+
         public static string MatchPreset(Dictionary<string, string> values)
         {
             foreach (PresetDef p in Presets())
@@ -315,6 +328,7 @@ namespace RizzAmd
                 bool same = true;
                 foreach (Option o in All)
                 {
+                    if (IsTuningKey(o.Key)) continue;
                     string a, b;
                     p.Values.TryGetValue(o.Key, out a);
                     values.TryGetValue(o.Key, out b);

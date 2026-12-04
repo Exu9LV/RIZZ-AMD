@@ -7,13 +7,18 @@ using Microsoft.Win32;
 
 namespace RizzAmd
 {
-    /// <summary>Lightweight hardware probe (registry + GlobalMemoryStatusEx, no WMI).</summary>
+    /// <summary>Lightweight hardware probe (registry + Win32, no WMI).</summary>
     internal sealed class Hardware
     {
         public string GpuName = "Unknown GPU";
+        public string CpuName = "Unknown CPU";
+        public string OsName = "Windows";
+        public string Pagefile = "system managed";
         public double VramGb;
         public double RamGb;
         public double FreeVirtualGb;
+        public int PhysicalCores;
+        public int LogicalCores = Environment.ProcessorCount;
         public string Warning = "";
         public Color WarningColor = Theme.Success;
         public bool IsAmd;
@@ -40,12 +45,16 @@ namespace RizzAmd
         [DllImport("kernel32.dll")]
         private static extern bool GlobalMemoryStatusEx([In, Out] MEMORYSTATUSEX lpBuffer);
 
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetLogicalProcessorInformationEx(int relationshipType, IntPtr buffer, ref uint length);
+
         public static Hardware Probe()
         {
             Hardware h = new Hardware();
             List<string> gpuNames = new List<string>();
             ulong maxVram = 0;
             bool rdna1OrOlder = false;
+
             try
             {
                 using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"))
@@ -89,6 +98,16 @@ namespace RizzAmd
 
             try
             {
+                using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0"))
+                {
+                    string name = k == null ? null : k.GetValue("ProcessorNameString") as string;
+                    if (!string.IsNullOrEmpty(name)) h.CpuName = Regex.Replace(name.Trim(), @"\s+", " ");
+                }
+            }
+            catch { }
+
+            try
+            {
                 MEMORYSTATUSEX m = new MEMORYSTATUSEX();
                 if (GlobalMemoryStatusEx(m))
                 {
@@ -97,6 +116,12 @@ namespace RizzAmd
                 }
             }
             catch { }
+
+            h.PhysicalCores = CountPhysicalCores();
+            if (h.PhysicalCores <= 0) h.PhysicalCores = Math.Max(1, h.LogicalCores / 2);
+
+            h.OsName = DetectOs();
+            h.Pagefile = DetectPagefile();
 
             bool veryLow = h.VramGb > 0 && h.VramGb < 5.5;
             bool six = h.VramGb >= 5.5 && h.VramGb <= 6.5;
@@ -133,6 +158,80 @@ namespace RizzAmd
                 h.WarningColor = Theme.Warn;
             }
             return h;
+        }
+
+        private static int CountPhysicalCores()
+        {
+            try
+            {
+                uint length = 0;
+                GetLogicalProcessorInformationEx(0, IntPtr.Zero, ref length);
+                if (length == 0) return 0;
+                IntPtr buffer = Marshal.AllocHGlobal((int)length);
+                try
+                {
+                    if (!GetLogicalProcessorInformationEx(0, buffer, ref length)) return 0;
+                    int offset = 0;
+                    int cores = 0;
+                    while (offset + 8 <= length)
+                    {
+                        int relationship = Marshal.ReadInt32(buffer, offset);
+                        int size = Marshal.ReadInt32(buffer, offset + 4);
+                        if (size <= 0) break;
+                        if (relationship == 0) cores++;
+                        offset += size;
+                    }
+                    return cores;
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(buffer);
+                }
+            }
+            catch { return 0; }
+        }
+
+        private static string DetectOs()
+        {
+            try
+            {
+                using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+                {
+                    if (k == null) return "Windows";
+                    string product = (k.GetValue("ProductName") as string) ?? "Windows";
+                    string build = (k.GetValue("CurrentBuild") as string) ?? "";
+                    object ubr = k.GetValue("UBR");
+                    int buildNo;
+                    if (int.TryParse(build, out buildNo) && buildNo >= 22000)
+                        product = product.Replace("Windows 10", "Windows 11");
+                    string suffix = build.Length > 0 ? " (build " + build + (ubr == null ? "" : "." + ubr) + ")" : "";
+                    return product + suffix;
+                }
+            }
+            catch { return "Windows"; }
+        }
+
+        private static string DetectPagefile()
+        {
+            try
+            {
+                using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management"))
+                {
+                    if (k == null) return "system managed";
+                    string[] entries = k.GetValue("PagingFiles") as string[];
+                    if (entries == null || entries.Length == 0) return "system managed";
+                    string entry = entries[0];
+                    if (string.IsNullOrEmpty(entry) || entry.StartsWith("?")) return "system managed";
+                    string[] parts = entry.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length >= 3)
+                    {
+                        string drive = parts[0].Length >= 2 ? parts[0].Substring(0, 2) : parts[0];
+                        return drive + " " + parts[1] + "\u2013" + parts[2] + " MB";
+                    }
+                    return entry;
+                }
+            }
+            catch { return "system managed"; }
         }
     }
 }

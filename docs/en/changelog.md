@@ -3,10 +3,12 @@
 ## Launcher 2.0 — RIZZ AMD rebrand
 
 - **New launcher `rizz-amd.exe`** replaces the old WPF launcher: nine pages exposing every runtime knob (display, quality, pipelines, memory, threads, upload, advanced), live hardware preflight, and a custom-painted dark UI with no external runtime requirement (.NET Framework 4.8, built into Windows).
+- **My PC page** — reads CPU cores/threads, GPU, VRAM, RAM, free virtual memory, pagefile and Windows build, then one-click **Auto configuration** picks the profile, worker counts, warm-up jobs and segment tightness for that machine (personal toggles and the game path are preserved).
 - **Presets**: Main · Native, Main · FG 2x and Safe · 8–12 GB. The active preset is highlighted only while its values still match.
 - **Settings pipeline**: `config.bat` (game target), `rizz_config.bat` (all settings, written on save), `custom_env.bat` (raw extras, sourced last).
 - **CLI**: `--no-gui`, `--fg` / `--nofg`, `--main` / `--safe`, `--warm`, `--dump`, `--no-pause`, `--no-wait`, `--help`; `rizz-amd.exe --reset` restores defaults.
 - **Tools**: shader warm-up with configurable workers, SHA-256 verification against `SHA256SUMS.txt`, sanitized diagnostics export, save backup, 16–32 GB pagefile helper.
+- **HUD credit** now points to `GITHUB.COM/EXU9LV/RIZZ-AMD`.
 - **Rebrand**: `RIZZ_XEN.exe` → `RIZZ_AMD.exe`, `RIZZ XEN.bat` → `rizz-amd.bat`, and every embedded `RAZDA4A XEN` string in the runtime replaced with `RIZZ AMD`.
 
 ## Wave 14 (Stage 3.8 — stable main)

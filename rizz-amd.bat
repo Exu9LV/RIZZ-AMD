@@ -366,7 +366,7 @@ echo  Make sure the game is not running.
 echo ============================================================================
 pushd "%ROOT%"
 if /I "%RIZZ_WARM_MODE%"=="all" (
-    "%ROOT%\RIZZ_AMD.exe" warm --all --jobs %RIZZ_WARM_JOBS%
+    "%ROOT%\RIZZ_AMD.exe" warm --jobs %RIZZ_WARM_JOBS%
 ) else (
     "%ROOT%\RIZZ_AMD.exe" warm --used --jobs %RIZZ_WARM_JOBS%
 )

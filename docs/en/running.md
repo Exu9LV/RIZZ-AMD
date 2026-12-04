@@ -1,7 +1,7 @@
 # Running
 
 1. Extract the full archive into a fast SSD folder — keep `D3D12\`, `fidelityfx\`, `presets\`, the executables and the launcher together.
-2. Start `rizz-amd.exe`, click **Browse** and select your unpacked game `.exe` (or set `GAME_DIR` / `GAME_EXE` in `config.bat`).
+2. Start `rizz-amd.exe`. On first run it opens **My PC** — press **Apply auto configuration** to tune the runtime for your hardware (CPU cores, VRAM, RAM, pagefile). Then click **Browse** and select your unpacked game `.exe` (or set `GAME_DIR` / `GAME_EXE` in `config.bat`).
 3. Pick a preset on the right of the header, adjust anything you like on the other pages, then press **Launch**.
 4. Optional: press **Warm Shaders** once before your first run.
 

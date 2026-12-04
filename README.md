@@ -29,7 +29,7 @@ The package ships a fully rebranded **RIZZ AMD launcher** (`rizz-amd.exe`) with 
 
 1. Extract the entire package into one SSD folder — keep `D3D12\`, `fidelityfx\`, `presets\` and the executables together.
 2. Start `rizz-amd.exe`.
-3. Click **Browse** and select your unpacked game `.exe` (saved to `config.bat`).
+3. Click **Browse** and select your unpacked game `.exe` (saved to `config.bat`). On first start the launcher opens **My PC** — press **Apply auto configuration** to tune the runtime for the detected hardware.
 4. Pick a preset, adjust anything you like, then press **Launch**.
 5. Optional: press **Warm Shaders** once before your first run — the first launch otherwise compiles PSO shaders for 1–3 minutes.
 
@@ -37,6 +37,7 @@ The package ships a fully rebranded **RIZZ AMD launcher** (`rizz-amd.exe`) with 
 
 Every setting the runtime reads is available in the UI and persisted to disk, so you can tune the game exactly the way you want before it starts.
 
+- **My PC** — detects your CPU, GPU, VRAM, RAM, pagefile and Windows build, then **Auto configuration** picks the profile, worker counts and budgets for this exact machine.
 - **Game & Launch** — target executable, extra command-line arguments, intro skip, PC input, shader warm-up jobs.
 - **Display & Frame Gen** — FSR 3.1.6 frame generation, EMA smoothing, look-ahead, submitted frames, HUD-less capture, tearing / VSync, frame-interval cap, FPS HUD and its corner.
 - **Rendering Quality** — FSR upscaler, ambient light multipliers, scalar splits, texture streaming timings and texture budgets.
@@ -48,6 +49,8 @@ Every setting the runtime reads is available in the UI and persisted to disk, so
 - **Tools** — warm shaders, verify binaries against `SHA256SUMS.txt`, export a sanitized diagnostics report, back up saves, configure a 16–32 GB pagefile, open logs or the README.
 
 The sidebar also shows a live hardware preflight (GPU, VRAM, RAM) and warns you when the detected card falls outside the supported range.
+
+![My PC page with auto configuration](docs/screenshots/launcher-system.png)
 
 ![Display and frame generation page](docs/screenshots/launcher-display.png)
 
