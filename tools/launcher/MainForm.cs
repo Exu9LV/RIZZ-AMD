@@ -52,6 +52,7 @@ namespace RizzAmd
         private RzSlider _submitSlider;
         private RzTextArea _envArea;
         private Process _warmProcess;
+        private bool _launching;
         private DateTime _warmStarted = DateTime.MinValue;
 
         private sealed class Row
@@ -152,10 +153,11 @@ namespace RizzAmd
             _desc.Bounds = new Rectangle(24, 44, 450, 18);
             _header.Controls.Add(_desc);
 
-            int chipW = 116;
+            int chipW = 108;
             int gap = 8;
-            int cx = ContentW - 22 - (3 * chipW + 2 * gap);
-            foreach (PresetDef preset in Catalog.Presets())
+            List<PresetDef> presetList = Catalog.Presets();
+            int cx = ContentW - 22 - (presetList.Count * chipW + (presetList.Count - 1) * gap);
+            foreach (PresetDef preset in presetList)
             {
                 RzChip chip = new RzChip(preset.Chip, chipW, 30);
                 chip.Location = new Point(cx, 27);
@@ -446,6 +448,7 @@ namespace RizzAmd
             rows = new List<Row>();
             rows.Add(RowOf("VICTORY_SKIP_INTRO"));
             rows.Add(RowOf("VICTORY_KBM_PC"));
+            rows.Add(RowOf("RIZZ_OVERLAY"));
             rows.Add(RowOf("RIZZ_WARM_JOBS"));
             rows.Add(RowOf("RIZZ_WARM_MODE"));
             AddCard("Startup", rows);
@@ -1124,8 +1127,15 @@ namespace RizzAmd
 
         private void LaunchGame()
         {
+            if (_launching)
+            {
+                SetStatus("Already launching the game...", Theme.Warn);
+                return;
+            }
+            _launching = true;
             if (_gameExe.Trim().Length == 0 || !File.Exists(_gameExe))
             {
+                _launching = false;
                 SetStatus("Game executable not found \u2014 pick it with Browse.", Theme.Danger);
                 BrowseForGame(null);
                 if (_gameExe.Trim().Length == 0 || !File.Exists(_gameExe)) return;
@@ -1136,6 +1146,7 @@ namespace RizzAmd
             string bat = Path.Combine(_root, "rizz-amd.bat");
             if (!File.Exists(bat))
             {
+                _launching = false;
                 SetStatus("rizz-amd.bat is missing next to the launcher.", Theme.Danger);
                 return;
             }
@@ -1147,6 +1158,7 @@ namespace RizzAmd
                 psi.CreateNoWindow = true;
                 psi.WorkingDirectory = _root;
                 Process.Start(psi);
+                StartOverlay();
                 SetStatus("Launching " + Path.GetFileName(_gameExe) + " \u2026", Theme.Success);
                 Timer t = new Timer();
                 t.Interval = 800;
@@ -1155,10 +1167,24 @@ namespace RizzAmd
             }
             catch (Exception ex)
             {
+                _launching = false;
                 SetStatus("Could not start the runtime: " + ex.Message, Theme.Danger);
             }
         }
 
+        private void StartOverlay()
+        {
+            if (ConfigStore.Get(_values, "RIZZ_OVERLAY") != "1") return;
+            try
+            {
+                ProcessStartInfo op = new ProcessStartInfo(Application.ExecutablePath, "--overlay");
+                op.UseShellExecute = false;
+                op.CreateNoWindow = true;
+                op.WorkingDirectory = _root;
+                Process.Start(op);
+            }
+            catch { }
+        }
         private void WarmShaders()
         {
             if (_warmProcess != null && !_warmProcess.HasExited)

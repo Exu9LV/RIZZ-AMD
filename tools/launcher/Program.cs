@@ -25,6 +25,17 @@ namespace RizzAmd
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
 
+                if (args.Length > 0 && args[0] == "--overlay")
+                {
+                    string dir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+                    Dictionary<string, string> values = Catalog.Defaults();
+                    string gameExe, customEnv;
+                    bool consoleExplicit;
+                    ConfigStore.Load(dir, values, out gameExe, out customEnv, out consoleExplicit);
+                    Application.Run(new OverlayForm(OverlayForm.Describe(values)));
+                    return;
+                }
+
                 string shot = null;
                 string shotPreset = args.Length > 3 ? args[3] : null;
                 string startPage = null;

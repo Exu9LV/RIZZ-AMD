@@ -123,6 +123,7 @@ namespace RizzAmd
             Txt("RIZZ_EXTRA_ARGS", "game", "Extra arguments", "Appended to the runtime command line (optional).", "");
             Tog("VICTORY_SKIP_INTRO", "game", "Skip intro videos", "Fast-forwards Bink boot clips; in-game videos play normally.", "0");
             Tog("VICTORY_KBM_PC", "game", "PC keyboard & mouse", "Enables PC input bindings instead of a console pad.", "1");
+            Tog("RIZZ_OVERLAY", "game", "Status overlay", "Small strip with FG / FSR status while the game runs.", "1");
             Num("RIZZ_WARM_JOBS", "game", "Shader warm-up jobs", "Parallel workers used by Warm Shaders and --warm.", "6", 1, 16, 1, "jobs");
             Sel("RIZZ_WARM_MODE", "game", "Warm-up scope", "Used = earlier runs (fast). All = every known pipeline (can take hours).", "used",
                 new string[] { "used", "all" }, new string[] { "Used pipelines", "All pipelines" });
@@ -311,6 +312,26 @@ namespace RizzAmd
             return d;
         }
 
+        private static Dictionary<string, string> MakeBoost()
+        {
+            Dictionary<string, string> d = MakeSafe();
+            d["RIZZ_PROFILE"] = "boost";
+            d["RIZZ_CONSOLE"] = "series-s";
+            d["RIZZ_FRAMEGEN"] = "0";
+            d["VICTORY_FIDELITYFX_FRAMEGEN"] = "0";
+            d["VICTORY_SUBMIT_FRAMES"] = "1";
+            d["VICTORY_ALLOW_TEARING"] = "1";
+            d["VICTORY_VSYNC"] = "0";
+            d["VICTORY_SEGMENT_TIGHT"] = "80";
+            d["VICTORY_TEXTURE_KEEP_PERCENT"] = "40";
+            d["VICTORY_TEXTURE_ROOM_PERCENT"] = "65";
+            d["VICTORY_INPLACE"] = "3";
+            d["VICTORY_WINDOW_KB"] = "64";
+            d["VICTORY_RENDER_SCALE"] = "0.7";
+            d["VICTORY_UPSCALER"] = "7";
+            d["VICTORY_THIN_THREADS"] = "5";
+            return d;
+        }
         private static Dictionary<string, string> MakeSafe()
         {
             Dictionary<string, string> d = Defaults();
@@ -352,6 +373,7 @@ namespace RizzAmd
             p.Add(new PresetDef { Key = "main-native", Chip = "Main \u00b7 Native", Title = "Main \u2014 pure native", Values = MakeMain(false) });
             p.Add(new PresetDef { Key = "main-fg", Chip = "Main \u00b7 FG 2x", Title = "Main \u2014 frame generation", Values = MakeMain(true) });
             p.Add(new PresetDef { Key = "safe", Chip = "Safe \u00b7 8\u201312 GB", Title = "Safe mode \u2014 8\u201312 GB VRAM", Values = MakeSafe() });
+            p.Add(new PresetDef { Key = "boost", Chip = "Boost FPS", Title = "Boost \u2014 low FPS rescue", Values = MakeBoost() });
             return p;
         }
 

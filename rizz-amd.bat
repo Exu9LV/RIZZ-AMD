@@ -37,6 +37,7 @@ if /I "%~1"=="--fg" set "CLI_FG=1"
 if /I "%~1"=="--nofg" set "CLI_FG=0"
 if /I "%~1"=="--main" set "PRESET=main"
 if /I "%~1"=="--safe" set "PRESET=safe"
+if /I "%~1"=="--boost" set "PRESET=boost"
 if /I "%~1"=="--warm" set "DO_WARM=1"
 if /I "%~1"=="--no-wait" set "NO_WAIT=1"
 if /I "%~1"=="--no-pause" set "NO_PAUSE=1"
@@ -62,6 +63,7 @@ if exist "%ROOT%\rizz_config.bat" call "%ROOT%\rizz_config.bat"
 if exist "%ROOT%\custom_env.bat" call "%ROOT%\custom_env.bat"
 if not defined PRESET goto presets_done
 if /I "%PRESET%"=="safe" call :set_safe
+if /I "%PRESET%"=="boost" call :set_boost
 if /I "%PRESET%"=="main" call :set_main
 :presets_done
 if defined CLI_FG call :set_fg
@@ -153,6 +155,7 @@ echo    rizz-amd.exe                   open the graphical launcher
 echo    rizz-amd.bat --no-gui          start the engine with saved settings
 echo    rizz-amd.bat --fg / --nofg     force frame generation on / off
 echo    rizz-amd.bat --main / --safe   apply the Main or Safe preset
+echo    rizz-amd.bat --boost          low-FPS profile: tight VRAM + FSR upscaling
 echo    rizz-amd.bat --warm            warm the shader pipelines, then exit
 echo    rizz-amd.bat --dump            print the resolved environment and exit
 echo    rizz-amd.bat --no-pause        do not wait for a key when finished
@@ -339,6 +342,20 @@ set "VICTORY_LIST_IDLE_MOST=128"
 set "VICTORY_LIST_IDLE_TRIM_S=30"
 set "VICTORY_LATE_WAIT_LISTS=128"
 set "VICTORY_SNAPSHOT_POOL=24"
+exit /b 0
+
+:set_boost
+call :set_safe
+set "RIZZ_PROFILE=boost"
+set "VICTORY_ALLOW_TEARING=1"
+set "VICTORY_VSYNC=0"
+set "VICTORY_SEGMENT_TIGHT=80"
+set "VICTORY_TEXTURE_KEEP_PERCENT=40"
+set "VICTORY_TEXTURE_ROOM_PERCENT=65"
+set "VICTORY_RENDER_SCALE=0.7"
+set "VICTORY_UPSCALER=7"
+set "VICTORY_INPLACE=3"
+set "VICTORY_WINDOW_KB=64"
 exit /b 0
 
 :set_fg

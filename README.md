@@ -38,7 +38,7 @@ The package ships a fully rebranded **RIZZ AMD launcher** (`rizz-amd.exe`) with 
 Every setting the runtime reads is available in the UI and persisted to disk, so you can tune the game exactly the way you want before it starts.
 
 - **My PC** — detects your CPU, GPU, VRAM, RAM, pagefile and Windows build, then **Auto configuration** picks the profile, worker counts and budgets for this exact machine.
-- **Game & Launch** — target executable, extra command-line arguments, intro skip, PC input, shader warm-up jobs.
+- **Game & Launch** — target executable, extra command-line arguments, intro skip, PC input, optional status overlay (FG/FSR strip while playing), shader warm-up jobs.
 - **Display & Frame Gen** — FSR 3.1.6 frame generation, EMA smoothing, look-ahead, submitted frames, HUD-less capture, tearing / VSync, frame-interval cap, FPS HUD and its corner.
 - **AMD & FSR** — FidelityFX upscaler, upscaler mode (the title's own vs FidelityFX), FidelityFX and render scale, FSR 4K mode, output resolution, RDNA shader paths, GPU adapter match and the D3D12 debug layer.
 - **Unified Memory** — the Xbox memory map next to your VRAM/RAM/pagefile, a fit verdict, and one-click console profiles (console model, matching budget preset, in-place title memory, copy-window size) plus the zero-copy UMA and renderer-port switches.
@@ -79,6 +79,7 @@ A console shares one pool between CPU and GPU. A PC does not: the title's memory
 | **Main · Native** | Stage 3.8 defaults for 12–16 GB VRAM, frame generation off, lowest latency. |
 | **Main · FG 2x** | Same profile with FSR 3.1.6 HUD-less frame generation 2x and single-frame submission pacing. |
 | **Safe · 8–12 GB** | Tight VRAM budgets, `VICTORY_FILE_PHYSICAL=1`, VSync on, frame generation off for 8–12 GB cards. |
+| **Boost FPS** | Low-FPS rescue: Safe budgets with 80 % segment tightness and 40/65 % texture caps, in-place memory (`VICTORY_INPLACE=3`), 64 KiB copy windows, Series S console model and FidelityFX upscaling at 0.7 render scale. |
 
 Presets are starting points: every value they set can be changed afterwards, and the active preset is highlighted only while all of its values still match.
 
@@ -130,6 +131,7 @@ Measured at 1080p, ray tracing off, warm shader cache. See [docs/en/performance.
 - **Launcher does not start** — run `rizz-amd.bat --no-gui` as a fallback; the CLI path does not need the GUI stack.
 - **Game executable not found** — use Browse, or edit `GAME_DIR` / `GAME_EXE` in `config.bat`.
 - **Black screen or out of memory on 8–12 GB VRAM** — apply the Safe preset, keep frame generation off, and set a 32–48 GB pagefile (`pagefile_16gb_ram.ps1`).
+- **Low FPS (single digits) with VRAM LOCAL above BUDGET in the HUD** — press **Boost FPS**, warm the shaders first, close browsers/launchers, and check that the overlay strip reports FSR as FidelityFX. Budget spill to shared memory is what turns 30 FPS into 4.
 - **Windows Defender flags the archive or `.exe`** — unsigned open-source binaries often trigger ML heuristics. Verify hashes against [`SHA256SUMS.txt`](SHA256SUMS.txt) or use **Tools → Verify binaries**.
 - **Bug reports** — `collect_logs.bat` (or **Tools → Export diagnostics**) writes a sanitized report to `logs\` with usernames and the game path removed.
 
