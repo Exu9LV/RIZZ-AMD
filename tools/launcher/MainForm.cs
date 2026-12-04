@@ -524,13 +524,17 @@ namespace RizzAmd
 
             RzButton out1080 = new RzButton("1080p native", BtnStyle.Secondary, 130, 34);
             out1080.Click += delegate { SetOutput("1920x1080", "1.0"); };
-            RzButton out1440 = new RzButton("1440p + FSR 0.85", BtnStyle.Ghost, 150, 34);
-            out1440.Click += delegate { SetOutput("2560x1440", "0.85"); };
-            RzButton out2160 = new RzButton("4K + FSR 0.5", BtnStyle.Ghost, 130, 34);
-            out2160.Click += delegate { SetOutput("3840x2160", "0.5"); };
+            RzButton out720in = new RzButton("1080p + 720p", BtnStyle.Ghost, 130, 34);
+            out720in.Click += delegate { SetOutput("1920x1080", "0.6667"); };
+            RzButton out720 = new RzButton("720p output", BtnStyle.Ghost, 130, 34);
+            out720.Click += delegate { SetOutput("1280x720", "1.0"); };
             AddTextCard("Resolution presets",
-                "Output resolution and render scale are independent: pick an output mode here, then fine-tune render scale above.",
-                Theme.Text, new RzButton[] { out1080, out1440, out2160 }, 0);
+                "FSR4 accepts only render scale 1.0 (native) or 0.6667 (720p). For 1440p or 4K pick the output above and keep scale 1.0 with the upscaler off.",
+                Theme.Text, new RzButton[] { out1080, out720in, out720 }, 0);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("RIZZ_WINDOW_MODE"));
+            AddCard("Window mode", rows);
 
             RzButton applyMode = new RzButton("Apply now", BtnStyle.Ghost, 130, 34);
             applyMode.Click += delegate
@@ -539,8 +543,8 @@ namespace RizzAmd
                 bool ok = WindowMode.Apply(mode);
                 SetStatus(ok ? "Window mode applied: " + mode : "Game window not found - start the game first.", ok ? Theme.Success : Theme.Warn);
             };
-            AddTextCard("Window mode",
-                "Windowed keeps the title bar, Borderless drops it, Borderless fullscreen covers the monitor. The saved mode is applied automatically at launch.",
+            AddTextCard("Apply window mode",
+                "Apply now works while the game is running; the saved mode is applied automatically about 25 seconds after the window appears.",
                 Theme.Text, new RzButton[] { applyMode }, 0);
 
             rows = new List<Row>();
