@@ -37,7 +37,7 @@ if "%SKIP_GUI%"=="0" (
 )
 
 if not exist "%ROOT%\config.bat" (
-    echo [ERROR] config.bat not found next to RIZZ-AMD.bat!
+    echo [ERROR] config.bat not found next to RIZZ XEN.bat!
     pause
     exit /b 1
 )
@@ -46,7 +46,7 @@ call "%ROOT%\config.bat"
 if not exist "%GAME_EXE%" (
     echo ============================================================================
     echo  [!] Executable not found: "%GAME_EXE%"
-    echo  Run RIZZ-AMD.bat without --no-gui to select your .exe via Browse...,
+    echo  Run RIZZ XEN.bat without --no-gui to select your .exe via Browse...,
     echo  or edit config.bat and set GAME_DIR and GAME_EXE to your unpacked folder.
     echo ============================================================================
     pause
@@ -209,6 +209,6 @@ echo  Profile: %XEN_PROFILE% ^| Frame Generation: %FG_LABEL%
 echo  Controls: F2 or ~ = toggle mouse-look ^| F3 = toggle FPS HUD
 echo ============================================================================
 pushd "%ROOT%"
-start "" /WAIT /B /ABOVENORMAL "%ROOT%\RIZZ-AMD.exe" run --console series-s "%GAME_EXE%" --execute
+start "" /WAIT /B /ABOVENORMAL "%ROOT%\RIZZ_XEN.exe" run --console series-s "%GAME_EXE%" --execute
 popd
 pause

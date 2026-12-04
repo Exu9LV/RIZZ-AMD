@@ -82,7 +82,7 @@ if ($hasSavedPrefs) {
 
 # --- Build Dark WinForms Launcher ---
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "RAZDA4A XEN - Launch Options"
+$form.Text = "RIZZ XEN - Launch Options"
 $form.Size = New-Object System.Drawing.Size(540, 398)
 $form.StartPosition = "CenterScreen"
 $form.FormBorderStyle = "FixedDialog"
@@ -94,7 +94,7 @@ $form.ForeColor = [System.Drawing.Color]::FromArgb(235, 238, 245)
 $form.Font = New-Object System.Drawing.Font("Segoe UI", 9.5)
 
 $title = New-Object System.Windows.Forms.Label
-$title.Text = "RAZDA4A XEN (16 GB RAM / Win10 Edition)"
+$title.Text = "RIZZ XEN (16 GB RAM / Win10 Edition)"
 $title.Font = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
 $title.AutoSize = $true
 $title.Location = New-Object System.Drawing.Point(18, 12)
@@ -270,7 +270,7 @@ $btnLaunch.Add_Click({
     if (-not $chosen -or -not (Test-Path $chosen -PathType Leaf)) {
         [System.Windows.Forms.MessageBox]::Show(
             "Target executable not found.`nClick 'Browse...' and select your unpacked .exe file first.",
-            "RAZDA4A XEN",
+            "RIZZ XEN",
             [System.Windows.Forms.MessageBoxButtons]::OK,
             [System.Windows.Forms.MessageBoxIcon]::Warning
         ) | Out-Null
@@ -306,7 +306,7 @@ if ($ConfigFile -and $chosenExe -and (Test-Path $chosenExe -PathType Leaf)) {
     $exeName = Split-Path $chosenExe -Leaf
     $cfgLines = @(
         "@echo off"
-        "REM Saved automatically by RAZDA4A XEN launcher (UTF-8)"
+        "REM Saved automatically by RIZZ XEN launcher (UTF-8)"
         "set `"GAME_DIR=$chosenDir`""
         "set `"GAME_EXE=%GAME_DIR%\$exeName`""
     ) -join "`r`n"

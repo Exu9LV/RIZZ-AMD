@@ -5,7 +5,7 @@
 Не доверяйте неподписанным бинарникам на слово — сверяйте каждый `.exe` и `.dll` по [`SHA256SUMS.txt`](../../SHA256SUMS.txt):
 
 ```powershell
-Get-FileHash .\RIZZ-AMD.exe -Algorithm SHA256
+Get-FileHash .\RIZZ_XEN.exe -Algorithm SHA256
 ```
 
 Метаданные релиза (`source_commit`: `4af821b`, Wave 14 Stage 3.8) зафиксированы в [`WAVE.json`](../../WAVE.json).

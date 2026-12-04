@@ -19,7 +19,7 @@ We intentionally rolled `main` back from experimental Wave 15/16 builds to **Wav
 - **No post-Wave 14 mesh deformation regressions:** later experimental descriptor changes introduced intermittent character mesh/face stretching. Wave 14 predates that regression completely.
 - **Peak measured native FPS on 6-core / 16 GB RAM systems:** **17.8–19.9 native FPS** in open scenes (`p50` 52–56 ms, `p99` 78–92 ms) and **16.3–17.0 native FPS** in dense 10k-draw scenes on Ryzen 5 5600 + 16 GB DDR4 + RX 9060 XT (and **~31 native / 62–63 FG** on Ryzen 7 7800X3D).
 - **Major memory & allocation wins:** `ro_tex_epoch` SRV invariance, `SharedShadowPool`, and `State::reset` buffer reuse reduce WDDM kernel allocations by **542×** and lower RAM working set by ~3.7 GB.
-- **Upgraded safe script defaults (`RIZZ-AMD.bat`):** `VICTORY_FILE_PHYSICAL=0` and `VICTORY_STAGING_BAR=0` are now off by default in the Main profile to eliminate crashes and stalls on Windows 10 WDDM 2.7 and non-ReBAR systems. Safe Mode (`presets\4_Safe_Mode_8GB_12GB_VRAM.bat`) enables `VICTORY_FILE_PHYSICAL=1` and tighter VRAM budgets for 8–12 GB GPUs.
+- **Upgraded safe script defaults (`RIZZ XEN.bat`):** `VICTORY_FILE_PHYSICAL=0` and `VICTORY_STAGING_BAR=0` are now off by default in the Main profile to eliminate crashes and stalls on Windows 10 WDDM 2.7 and non-ReBAR systems. Safe Mode (`presets\4_Safe_Mode_8GB_12GB_VRAM.bat`) enables `VICTORY_FILE_PHYSICAL=1` and tighter VRAM budgets for 8–12 GB GPUs.
 
 ---
 
@@ -42,7 +42,7 @@ Windows 10 or 11 (64-bit), an `x86-64-v3` CPU (AVX2), an AMD Radeon RDNA2 or new
 ## Quick start
 
 1. Download and extract the entire `main` package into one SSD folder (keep `D3D12\`, `fidelityfx\`, and `presets\` intact).
-2. Run `RIZZ-AMD Launcher.exe` (or `RIZZ-AMD.bat`) and select your target executable (or edit `config.bat`).
+2. Run `RIZZ XEN Launcher.exe` (or `RIZZ XEN.bat`) and select your target executable (or edit `config.bat`).
 3. Optional: run `warm_shaders.bat` before launching to pre-warm cached pipelines.
 4. Always verify binaries against [`SHA256SUMS.txt`](SHA256SUMS.txt).
 
@@ -52,7 +52,7 @@ Distributed under [GPL-3.0-or-later](LICENSE). Third-party runtime DLLs may carr
 
 ## FAQ and troubleshooting
 
-**The launcher does not open.** Install the .NET 8 Desktop Runtime, or launch via `RIZZ-AMD.bat` (PowerShell UI fallback). Keep all extracted files together in the same folder.
+**The launcher does not open.** Install the .NET 8 Desktop Runtime, or launch via `RIZZ XEN.bat` (PowerShell UI fallback). Keep all extracted files together in the same folder.
 
 **The executable is not found.** Use Browse in the launcher to select your target executable, or set `GAME_DIR` and `GAME_EXE` in `config.bat`.
 

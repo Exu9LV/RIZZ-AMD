@@ -1,7 +1,7 @@
 # Running
 
 1. Extract the full archive to a fast SSD directory (keep `D3D12\`, `fidelityfx\`, and `presets\` alongside the executables).
-2. Run `RIZZ-AMD Launcher.exe` or `RIZZ-AMD.bat` and pick your target executable (or set `GAME_DIR` and `GAME_EXE` in `config.bat`).
+2. Run `RIZZ XEN Launcher.exe` or `RIZZ XEN.bat` and pick your target executable (or set `GAME_DIR` and `GAME_EXE` in `config.bat`).
 3. Optional: run `warm_shaders.bat` to pre-warm cached pipelines before starting.
 
 ## Profiles and presets

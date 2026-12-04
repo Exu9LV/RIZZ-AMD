@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
 #  RIZZ-AMD — Linux (Proton / Wine / VKD3D-Proton) Direct Launcher
-#  Skips PowerShell/WinForms GUI and invokes RIZZ-AMD.exe directly.
+#  Skips PowerShell/WinForms GUI and invokes RIZZ_XEN.exe directly.
 #
 #  Quickstart (recommended: Proton Experimental / GE-Proton via umu-run):
 #    GAME_DIR="/path/to/unpacked" \
@@ -160,4 +160,4 @@ export VICTORY_PANEL_POS=top-right
 echo "Launching RIZZ-AMD (profile=$XEN_PROFILE, FG=$XEN_FRAMEGEN, runner=$RUNNER, log=$VICTORY_LOG_FILE)..."
 cd "$ROOT"
 # shellcheck disable=SC2086
-exec $RUNNER "$ROOT/RIZZ-AMD.exe" run --console series-s "$GAME_EXE" --execute
+exec $RUNNER "$ROOT/RIZZ_XEN.exe" run --console series-s "$GAME_EXE" --execute

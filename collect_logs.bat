@@ -20,7 +20,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$sb = New-Object System.Text.StringBuilder;" ^
   "[void]$sb.AppendLine('=== RIZZ-AMD SANITIZED BUG REPORT ===');" ^
   "[void]$sb.AppendLine('Generated: ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss K'));" ^
-  "$exe = Join-Path $root 'RIZZ-AMD.exe';" ^
+  "$exe = Join-Path $root 'RIZZ_XEN.exe';" ^
   "if (Test-Path $exe) { $h = (Get-FileHash $exe -Algorithm SHA256).Hash; [void]$sb.AppendLine('Binary SHA-256: ' + $h) };" ^
   "try { $os = Get-CimInstance Win32_OperatingSystem; [void]$sb.AppendLine(('OS: {0} (Build {1})' -f $os.Caption, $os.BuildNumber)); [void]$sb.AppendLine(('RAM: {0:N1} GB total | Free Virtual: {1:N1} GB' -f ($os.TotalVisibleMemorySize/1MB), ($os.FreeVirtualMemory/1MB))) } catch {};" ^
   "try { $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1; [void]$sb.AppendLine(('CPU: {0} ({1}C/{2}T)' -f $cpu.Name.Trim(), $cpu.NumberOfCores, $cpu.NumberOfLogicalProcessors)) } catch {};" ^
@@ -29,7 +29,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$prefs = Join-Path $root 'launcher_prefs.bat';" ^
   "if (Test-Path $prefs) { [void]$sb.AppendLine(''); [void]$sb.AppendLine('--- launcher_prefs.bat ---'); Get-Content $prefs | ForEach-Object { [void]$sb.AppendLine($_) } };" ^
   "$log = Join-Path $root 'logs\last_run.log';" ^
-  "if (Test-Path $log) { [void]$sb.AppendLine(''); [void]$sb.AppendLine('--- logs/last_run.log (last 250 lines, paths redacted) ---'); $user = [regex]::Escape($env:USERNAME); Get-Content $log -Tail 250 -ErrorAction SilentlyContinue | ForEach-Object { $l = $_ -replace ('(?i)([A-Z]:\\Users\\)' + $user), '$1<USER>'; [void]$sb.AppendLine($l) } } else { [void]$sb.AppendLine(''); [void]$sb.AppendLine('[No logs/last_run.log found yet — launch once via RIZZ-AMD.bat or a preset first.]') };" ^
+  "if (Test-Path $log) { [void]$sb.AppendLine(''); [void]$sb.AppendLine('--- logs/last_run.log (last 250 lines, paths redacted) ---'); $user = [regex]::Escape($env:USERNAME); Get-Content $log -Tail 250 -ErrorAction SilentlyContinue | ForEach-Object { $l = $_ -replace ('(?i)([A-Z]:\\Users\\)' + $user), '$1<USER>'; [void]$sb.AppendLine($l) } } else { [void]$sb.AppendLine(''); [void]$sb.AppendLine('[No logs/last_run.log found yet — launch once via RIZZ XEN.bat or a preset first.]') };" ^
   "[System.IO.File]::WriteAllText($out, $sb.ToString(), (New-Object System.Text.UTF8Encoding($false)));" ^
   "Write-Host ('Saved sanitized bug report to: ' + $out);" ^
   "Start-Process explorer.exe ('/select,\"' + $out + '\"')"

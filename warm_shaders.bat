@@ -11,7 +11,7 @@ if not exist "%GAME_EXE%" (
 )
 echo ============================================================================
 echo  Pre-warming used pipelines — RIZZ-AMD (6 workers)
-echo  Make sure RIZZ-AMD.exe is NOT running!
+echo  Make sure RIZZ_XEN.exe is NOT running!
 echo ============================================================================
 set "VICTORY_GAME_DIR=%GAME_DIR%"
 set "VICTORY_CACHE_DIR=%ROOT%\cache"
@@ -19,5 +19,5 @@ set "VICTORY_DATA_DIR=%ROOT%\data"
 set "VICTORY_SCALAR_SPLITS=0"
 set "VICTORY_SKIP_PIPELINES=240cb516c1af0bc3"
 set "VICTORY_LIBRARY=1"
-"%ROOT%\RIZZ-AMD.exe" warm --used --jobs 6
+"%ROOT%\RIZZ_XEN.exe" warm --used --jobs 6
 pause

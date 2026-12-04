@@ -5,7 +5,7 @@
 Never trust unsigned binaries blindly. Verify every executable and runtime DLL against [`SHA256SUMS.txt`](../../SHA256SUMS.txt):
 
 ```powershell
-Get-FileHash .\RIZZ-AMD.exe -Algorithm SHA256
+Get-FileHash .\RIZZ_XEN.exe -Algorithm SHA256
 ```
 
 Metadata for this release (`source_commit`: `4af821b`, Wave 14 Stage 3.8) is recorded in [`WAVE.json`](../../WAVE.json).
