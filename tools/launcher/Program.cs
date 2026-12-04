@@ -37,14 +37,6 @@ namespace RizzAmd
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
 
-                if (args.Length > 0 && args[0] == "--window")
-                {
-                    string wmode = args.Length > 1 ? args[1] : "borderless";
-                    string wdir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
-                    bool wok = WindowMode.ApplyWhenReady(wmode, 180);
-                    TryLog(wdir, "window mode " + wmode + ": " + (wok ? "applied" : "window not found"));
-                    return;
-                }
                 if (args.Length > 0 && args[0] == "--overlay")
                 {
                     string dir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);

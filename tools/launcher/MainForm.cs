@@ -533,25 +533,6 @@ namespace RizzAmd
                 Theme.Text, new RzButton[] { out1080, out720in, out720 }, 0);
 
             rows = new List<Row>();
-            rows.Add(RowOf("RIZZ_WINDOW_MODE"));
-            AddCard("Window mode", rows);
-
-            RzButton applyMode = new RzButton("Apply now", BtnStyle.Ghost, 130, 34);
-            applyMode.Click += delegate
-            {
-                string mode = Val("RIZZ_WINDOW_MODE");
-                if (mode != "windowed" &&
-                    MessageBox.Show(this,
-                        "Changing the window mode on this runtime can crash the title (the swap chain does not survive the style change).\r\n\r\nContinue anyway?",
-                        "Window mode", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
-                bool ok = WindowMode.Apply(mode);
-                SetStatus(ok ? "Window mode applied: " + mode : "Game window not found - start the game first.", ok ? Theme.Success : Theme.Warn);
-            };
-            AddTextCard("Apply window mode",
-                "Manual only: the runtime crashed when the mode was applied automatically after loading. Save the game before trying a mode change.",
-                Theme.Text, new RzButton[] { applyMode }, 0);
-
-            rows = new List<Row>();
             rows.Add(RowOf("VICTORY_ALLOW_TEARING"));
             rows.Add(RowOf("VICTORY_VSYNC"));
             rows.Add(RowOf("VICTORY_FRAME_INTERVAL_MS"));
