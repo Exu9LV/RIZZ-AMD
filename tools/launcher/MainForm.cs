@@ -24,7 +24,7 @@ namespace RizzAmd
         private const int CardX = 22;
         private const int CardW = ContentW - 44;
 
-        private static readonly string[] DecimalKeys = { "VICTORY_AMBIENT", "VICTORY_AMBIENT_AIR", "VICTORY_AMBIENT_REFLECT", "VICTORY_FFX_SCALE", "VICTORY_RENDER_SCALE", "VICTORY_MOUSE_SENS" };
+        private static readonly string[] DecimalKeys = { "VICTORY_AMBIENT", "VICTORY_AMBIENT_AIR", "VICTORY_AMBIENT_REFLECT", "VICTORY_FFX_SCALE", "VICTORY_RENDER_SCALE", "VICTORY_MOUSE_SENS", "VICTORY_AMBIENT_SHADE", "VICTORY_AMBIENT_RT", "VICTORY_AMBIENT_SETTLE" };
         private static readonly string[] NonPresetKeys = { "RIZZ_EXTRA_ARGS", "RIZZ_WARM_JOBS", "RIZZ_WARM_MODE" };
         private static readonly string[] NumericAutoKeys = { "VICTORY_INPLACE", "VICTORY_INPLACE_MB", "VICTORY_STAGE3_UMA_MAX_KB", "VICTORY_WINDOW_KB", "VICTORY_TEXTURE_BUDGET_MB" };
 
@@ -646,6 +646,9 @@ namespace RizzAmd
             rows.Add(RowOf("VICTORY_AMBIENT"));
             rows.Add(RowOf("VICTORY_AMBIENT_AIR"));
             rows.Add(RowOf("VICTORY_AMBIENT_REFLECT"));
+            rows.Add(RowOf("VICTORY_AMBIENT_SHADE"));
+            rows.Add(RowOf("VICTORY_AMBIENT_RT"));
+            rows.Add(RowOf("VICTORY_AMBIENT_SETTLE"));
             rows.Add(RowOf("VICTORY_SCALAR_SPLITS"));
             AddCard("Lighting & scalars", rows);
 
@@ -654,6 +657,7 @@ namespace RizzAmd
             rows.Add(RowOf("VICTORY_KEEP_SHOWN"));
             rows.Add(RowOf("VICTORY_TEXTURE_AWAY_MS"));
             rows.Add(RowOf("VICTORY_TEXTURE_NO_WAIT"));
+            rows.Add(RowOf("VICTORY_TEXTURE_FILL"));
             rows.Add(RowOf("VICTORY_TEXTURE_LOOK_MS"));
             AddCard("Texture streaming", rows);
 
@@ -840,6 +844,8 @@ namespace RizzAmd
 
             rows = new List<Row>();
             rows.Add(ButtonRow("Backup saves", "Copies data\\ to saves-backup\\ with a timestamped snapshot.", "Backup", BtnStyle.Ghost, delegate { RunBatch("backup_saves.bat", "Save backup"); }));
+            rows.Add(ButtonRow("Export save (ZIP)", "Packs data\\ into saves-backup\\rizz-save-<date>.zip.", "Export ZIP", BtnStyle.Secondary, delegate { ExportSave(); }));
+            rows.Add(ButtonRow("Import save (ZIP)", "Restores a ZIP exported here; the current save is backed up first.", "Import ZIP", BtnStyle.Ghost, delegate { ImportSave(); }));
             rows.Add(ButtonRow("16 GB pagefile helper", "Sets C:\\pagefile.sys to 16\u201332 GB. Needs administrator approval.", "Configure", BtnStyle.Ghost, delegate { PagefileHelper(); }));
             rows.Add(ButtonRow("Open logs folder", "Where last_run.log and bug reports are written.", "Open", BtnStyle.Ghost, delegate { OpenLogs(); }));
             rows.Add(ButtonRow("Open README", "Requirements, quick start and troubleshooting.", "Open", BtnStyle.Ghost, delegate { OpenReadme(); }));
@@ -1239,6 +1245,7 @@ namespace RizzAmd
         private void StartOverlay()
         {
             if (ConfigStore.Get(_values, "RIZZ_OVERLAY") != "1") return;
+            if (OverlayForm.Describe(_values) == null) return;
             try
             {
                 ProcessStartInfo op = new ProcessStartInfo(Application.ExecutablePath, "--overlay");
@@ -1305,6 +1312,72 @@ namespace RizzAmd
             catch (Exception ex)
             {
                 SetStatus(label + " failed: " + ex.Message, Theme.Danger);
+            }
+        }
+
+        private static bool GameRunning()
+        {
+            try { return Process.GetProcessesByName("RIZZ_AMD").Length > 0; }
+            catch { return false; }
+        }
+
+        private void ExportSave()
+        {
+            if (GameRunning())
+            {
+                SetStatus("Close the game before exporting the save.", Theme.Warn);
+                return;
+            }
+            if (!SaveArchive.HasSaves(_root))
+            {
+                SetStatus("No saves yet \u2014 run the game once first.", Theme.Danger);
+                return;
+            }
+            try
+            {
+                string file = SaveArchive.Export(_root, DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                SetStatus("Save exported: " + Path.GetFileName(file), Theme.Success);
+                try { Process.Start("explorer.exe", "/select,\"" + file + "\""); }
+                catch { }
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Export failed: " + ex.Message, Theme.Danger);
+            }
+        }
+
+        private void ImportSave()
+        {
+            if (GameRunning())
+            {
+                SetStatus("Close the game before importing a save.", Theme.Warn);
+                return;
+            }
+            using (OpenFileDialog dlg = new OpenFileDialog())
+            {
+                dlg.Title = "Import save archive";
+                dlg.Filter = "Save archive (*.zip)|*.zip|All files (*.*)|*.*";
+                string backupDir = Path.Combine(_root, "saves-backup");
+                if (Directory.Exists(backupDir)) dlg.InitialDirectory = backupDir;
+                else dlg.InitialDirectory = _root;
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+
+                DialogResult confirm = MessageBox.Show(this,
+                    "Replace the current save in data\\ with this archive?\r\n\r\nA ZIP backup of the current save is written to saves-backup\\ first.",
+                    "Import save", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (confirm != DialogResult.Yes) return;
+
+                try
+                {
+                    if (SaveArchive.HasSaves(_root))
+                        SaveArchive.Export(_root, "before-import-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                    SaveArchive.Import(_root, dlg.FileName);
+                    SetStatus("Save imported from " + Path.GetFileName(dlg.FileName), Theme.Success);
+                }
+                catch (Exception ex)
+                {
+                    SetStatus("Import failed: " + ex.Message, Theme.Danger);
+                }
             }
         }
 

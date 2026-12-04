@@ -43,13 +43,13 @@ Every setting the runtime reads is available in the UI and persisted to disk, so
 - **Display & Frame Gen** — FSR 3.1.6 frame generation, EMA smoothing, look-ahead, submitted frames, HUD-less capture, tearing / VSync, frame-interval cap, FPS HUD and its corner.
 - **AMD & FSR** — FidelityFX upscaler, upscaler mode (the title's own vs FidelityFX), FidelityFX and render scale, FSR 4K mode, output resolution, RDNA shader paths, GPU adapter match and the D3D12 debug layer.
 - **Unified Memory** — the Xbox memory map next to your VRAM/RAM/pagefile, a fit verdict, and one-click console profiles (console model, matching budget preset, in-place title memory, copy-window size) plus the zero-copy UMA and renderer-port switches.
-- **Rendering Quality** — ambient light multipliers, scalar splits, texture streaming timings and texture budgets.
+- **Rendering Quality** — ambient light terms (scene, air, reflections, shade, ray-traced, settle), scalar splits, texture streaming timings, texture fill and texture budgets.
 - **Shaders & Pipelines** — skip hash, pipeline library cache, save interval, worker threads and every wait cap.
 - **Memory & VRAM** — residency, segment tightness, staging / window / scratch budgets, idle trims, lists and pools.
 - **Threads & CPU** — worker pool sizes, lane/core binding, affinity virtualisation, spinning, join parts, write-combine memory.
 - **Upload & Relay** — card steps, relay levels, descriptor ports, indirect batching, file-backed uploads and BAR staging.
 - **Advanced** — raw `custom_env.bat` lines, config file shortcuts, reload from disk.
-- **Tools** — warm shaders, verify binaries against `SHA256SUMS.txt`, export a sanitized diagnostics report, back up saves, configure a 16–32 GB pagefile, open logs or the README.
+- **Tools** — warm shaders, verify binaries against `SHA256SUMS.txt`, export a sanitized diagnostics report, back up saves, **export/import the save as a ZIP**, configure a 16–32 GB pagefile, open logs or the README.
 
 The sidebar also shows a live hardware preflight (GPU, VRAM, RAM) and warns you when the detected card falls outside the supported range.
 

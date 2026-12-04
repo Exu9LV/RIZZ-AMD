@@ -8,9 +8,9 @@ using System.Windows.Forms;
 namespace RizzAmd
 {
     /// <summary>
-    /// Small click-through strip shown while the game runs: what frame generation and
-    /// upscaling the launcher actually started the runtime with. It closes itself when
-    /// the RIZZ_AMD process exits (or after three minutes if it never appears).
+    /// Compact badge shown under the engine HUD while the game runs: the frame generation
+    /// and upscaling mode the launcher actually started. It auto-sizes to its text, sits
+    /// flush under the top-right HUD, is click-through, and closes with the game.
     /// </summary>
     internal sealed class OverlayForm : Form
     {
@@ -26,15 +26,18 @@ namespace RizzAmd
             ShowInTaskbar = false;
             TopMost = true;
             StartPosition = FormStartPosition.Manual;
-            BackColor = Color.FromArgb(10, 12, 17);
-            Opacity = 0.88;
-            Size = new Size(392, 26);
+            BackColor = Color.Black;
+            Opacity = 0.86;
             Font = Theme.Small;
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
 
+            Size textSize = TextRenderer.MeasureText(text, Theme.Small, new Size(2000, 40),
+                TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+            Size = new Size(Math.Max(150, textSize.Width + 26), 21);
+
             Rectangle wa = Screen.PrimaryScreen.WorkingArea;
-            Location = new Point(wa.Right - Width - 12, wa.Top + 352);
+            Location = new Point(wa.Right - Width - 10, wa.Top + 348);
 
             _timer = new Timer();
             _timer.Interval = 1000;
@@ -59,10 +62,10 @@ namespace RizzAmd
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (SolidBrush b = new SolidBrush(Color.FromArgb(10, 12, 17))) g.FillRectangle(b, ClientRectangle);
-            using (Pen p = new Pen(Color.FromArgb(58, 66, 85))) g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
-            using (SolidBrush dot = new SolidBrush(Theme.Accent)) g.FillEllipse(dot, 9, Height / 2 - 3, 6, 6);
-            Theme.Txt(g, _text, Theme.Small, Theme.Text, new Rectangle(22, 0, Width - 30, Height));
+            using (SolidBrush b = new SolidBrush(Color.Black)) g.FillRectangle(b, ClientRectangle);
+            using (SolidBrush dot = new SolidBrush(Theme.Accent)) g.FillEllipse(dot, 8, Height / 2 - 2, 5, 5);
+            Theme.Txt(g, _text, Theme.Small, Color.FromArgb(225, 230, 240),
+                new Rectangle(19, 0, Width - 24, Height));
         }
 
         private void Tick(object sender, EventArgs e)
@@ -79,6 +82,7 @@ namespace RizzAmd
             if (_sawGame || _ticks > 180) Close();
         }
 
+        /// <summary>Compact one-line state; returns null when neither FG nor scaling is active.</summary>
         public static string Describe(Dictionary<string, string> values)
         {
             bool fg = ConfigStore.Get(values, "RIZZ_FRAMEGEN") == "1";
@@ -86,14 +90,16 @@ namespace RizzAmd
             string scale = ConfigStore.Get(values, "VICTORY_RENDER_SCALE");
             if (scale.Length == 0) scale = ConfigStore.Get(values, "VICTORY_FFX_SCALE");
 
-            string fsr;
-            if (upscaler == "7") fsr = "FidelityFX";
-            else if (upscaler == "6") fsr = "title";
-            else fsr = "auto";
-            string scaleText = scale.Length > 0 ? " " + scale + "x" : "";
+            bool scaling = upscaler == "7" || scale.Length > 0;
+            if (!fg && !scaling) return null;
 
-            return "RIZZ AMD  \u00b7  FG " + (fg ? "ON (2x)" : "OFF") +
-                   "  \u00b7  FSR " + fsr + scaleText + "  \u00b7  F3 HUD";
+            string text = fg ? "FG ON 2x" : "FG OFF";
+            if (scaling)
+            {
+                string up = upscaler == "7" ? "FSR" : (upscaler == "6" ? "upscale" : "FSR");
+                text += "  \u00b7  " + up + (scale.Length > 0 ? " " + scale + "x" : "");
+            }
+            return text;
         }
     }
 }

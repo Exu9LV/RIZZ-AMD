@@ -4,6 +4,9 @@
 
 - **New launcher `rizz-amd.exe`** replaces the old WPF launcher: nine pages exposing every runtime knob (display, quality, pipelines, memory, threads, upload, advanced), live hardware preflight, and a custom-painted dark UI with no external runtime requirement (.NET Framework 4.8, built into Windows).
 - **My PC page** — reads CPU cores/threads, GPU, VRAM, RAM, free virtual memory, pagefile and Windows build, then one-click **Auto configuration** picks the profile, worker counts, warm-up jobs and segment tightness for that machine (personal toggles and the game path are preserved).
+- **Save export/import as ZIP** — Tools now packs `data\` into `saves-backup\rizz-save-<date>.zip` and restores any such archive, backing up the current save first; unsafe archive paths are refused and the game must be closed.
+- **Lighting controls** — ambient shade, ray-traced ambient and ambient settle exposed on Rendering Quality, next to the existing scene/air/reflection multipliers; `VICTORY_TEXTURE_FILL` added as an Auto/On/Off switch for first-use textures (garbled UI text).
+- **Status overlay refined** — compact one-line badge under the HUD that appears only when frame generation or scaling is active.
 - **Controls page** — the keyboard-as-gamepad map, mouse sensitivity (`VICTORY_MOUSE_SENS`), Y inversion (`VICTORY_MOUSE_INVERT_Y`) and the runtime hotkeys, plus `docs/controls.md` (EN/RU). This build has no key-remapping system; the map is fixed.
 - **Low-memory plans** — one-click **16 GB** and **720p** plans on the Unified Memory page: tight budgets, Series S memory model, in-place memory and FidelityFX upscaling at 0.7 / 0.5 render scale.
 - **Frame generation is a startup setting** — the runtime has no in-game switch; the HUD reports `FG / X2 FG` FPS once it is on, and the status overlay shows the configured mode.

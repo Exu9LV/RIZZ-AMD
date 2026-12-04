@@ -26,6 +26,7 @@ if not exist "tools\launcher\app.ico" (
   /win32icon:"tools\launcher\app.ico" ^
   /out:"rizz-amd.exe" ^
   /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll ^
+  /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ^
   "tools\launcher\Program.cs" ^
   "tools\launcher\Theme.cs" ^
   "tools\launcher\Widgets.cs" ^
@@ -33,6 +34,7 @@ if not exist "tools\launcher\app.ico" (
   "tools\launcher\AutoConfig.cs" ^
   "tools\launcher\UnifiedMemory.cs" ^
   "tools\launcher\OverlayForm.cs" ^
+  "tools\launcher\SaveArchive.cs" ^
   "tools\launcher\ConfigStore.cs" ^
   "tools\launcher\Hardware.cs" ^
   "tools\launcher\MainForm.cs" ^

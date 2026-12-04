@@ -177,11 +177,16 @@ namespace RizzAmd
             Txt("VICTORY_AMBIENT", "quality", "Ambient light", "Scene ambient multiplier (float).", "0.75");
             Txt("VICTORY_AMBIENT_AIR", "quality", "Ambient light: air", "Aerial / sky ambient multiplier (float).", "1.5");
             Txt("VICTORY_AMBIENT_REFLECT", "quality", "Ambient light: reflections", "Reflection ambient multiplier (float).", "1.0");
+            TxtAuto("VICTORY_AMBIENT_SHADE", "quality", "Ambient light: shade", "Shade term of the ambient stand-in; empty = engine default.");
+            TxtAuto("VICTORY_AMBIENT_RT", "quality", "Ambient light: ray-traced", "Ray-traced ambient term; empty = engine default.");
+            TxtAuto("VICTORY_AMBIENT_SETTLE", "quality", "Ambient settle", "Seconds for the ambient mean to settle; empty = engine default.");
             Tog("VICTORY_SCALAR_SPLITS", "quality", "Scalar splits", "Splits scalar updates across frames (experimental).", "0");
             Num("VICTORY_SHOW_AFTER", "quality", "Show after", "Frames before a streamed texture becomes visible.", "1", 0, 10, 1, "f");
             Num("VICTORY_KEEP_SHOWN", "quality", "Keep shown", "Extra frames a texture stays visible after use.", "2", 0, 16, 1, "f");
             Num("VICTORY_TEXTURE_AWAY_MS", "quality", "Texture away timeout", "How long an unused texture stays resident.", "10000", 0, 60000, 100, "ms");
             Tog("VICTORY_TEXTURE_NO_WAIT", "quality", "Never wait for textures", "Skips blocking when a texture is not ready.", "1");
+            Tri("VICTORY_TEXTURE_FILL", "quality", "Fill first-use textures", "Fills a texture on first use instead of leaving it empty (helps garbled UI text).");
+            Tri("VICTORY_TEXTURE_FILL", "quality", "Fill first-use textures", "Fills a texture on first use instead of leaving it empty (helps garbled UI text).");
             Num("VICTORY_TEXTURE_LOOK_MS", "quality", "Texture look-ahead", "How far ahead texture requests are inspected.", "350", 0, 5000, 10, "ms");
             Auto("VICTORY_TEXTURE_KEEP_PERCENT", "quality", "Texture keep %", "Share of the texture pool kept resident. Empty = engine default.");
             Auto("VICTORY_TEXTURE_ROOM_PERCENT", "quality", "Texture room %", "Share of VRAM reserved for textures. Empty = engine default.");

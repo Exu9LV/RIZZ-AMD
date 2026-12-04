@@ -32,7 +32,9 @@ namespace RizzAmd
                     string gameExe, customEnv;
                     bool consoleExplicit;
                     ConfigStore.Load(dir, values, out gameExe, out customEnv, out consoleExplicit);
-                    Application.Run(new OverlayForm(OverlayForm.Describe(values)));
+                    string overlayText = OverlayForm.Describe(values);
+                    if (overlayText == null) return;
+                    Application.Run(new OverlayForm(overlayText));
                     return;
                 }
 
