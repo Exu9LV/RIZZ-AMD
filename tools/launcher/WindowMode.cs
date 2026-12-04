@@ -143,7 +143,12 @@ namespace RizzAmd
         {
             for (int i = 0; i < seconds * 4; i++)
             {
-                if (FindGameWindow() != IntPtr.Zero) return Apply(mode);
+                if (FindGameWindow() != IntPtr.Zero)
+                {
+                    // let the title finish its loading screen before the window style changes
+                    System.Threading.Thread.Sleep(25000);
+                    return Apply(mode);
+                }
                 System.Threading.Thread.Sleep(250);
             }
             return false;

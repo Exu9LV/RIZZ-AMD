@@ -449,7 +449,7 @@ namespace RizzAmd
             int cores = _hw.PhysicalCores > 0 ? _hw.PhysicalCores : Math.Max(2, _hw.LogicalCores / 2);
             _values["VICTORY_THIN_THREADS"] = Math.Max(3, Math.Min(8, cores - 1)).ToString();
             _values["VICTORY_OUTPUT"] = "1920x1080";
-            _values["VICTORY_RENDER_SCALE"] = "0.7";
+            _values["VICTORY_RENDER_SCALE"] = "0.6667";
             _values["VICTORY_UPSCALER"] = "7";
             _values["VICTORY_TEXTURE_MAX"] = "2048";
             _values["VICTORY_TEXTURE_LOOK_MS"] = "800";
@@ -592,7 +592,7 @@ namespace RizzAmd
             _values["RIZZ_CONSOLE"] = "series-s";
             _values["VICTORY_SEGMENT_TIGHT"] = "80";
             _values["VICTORY_OUTPUT"] = "1920x1080";
-            _values["VICTORY_RENDER_SCALE"] = "0.7";
+            _values["VICTORY_RENDER_SCALE"] = "0.6667";
             _values["VICTORY_UPSCALER"] = "7";
             _values["VICTORY_TEXTURE_MAX"] = "2048";
             _values["VICTORY_TEXTURE_BUDGET_MB"] = "2048";

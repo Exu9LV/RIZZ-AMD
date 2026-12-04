@@ -137,9 +137,9 @@ namespace RizzAmd
 
             // ------------------------------------------------------------- display
             Tog("RIZZ_FRAMEGEN", "display", "Frame generation", "FSR 3.1.6 HUD-less 2x display FPS. Off = pure native, lowest latency.", "0");
-            Sel("RIZZ_WINDOW_MODE", "display", "Window mode", "Applied when the game starts: Borderless drops the frame, fullscreen covers the monitor.", "windowed",
+            Sel("RIZZ_WINDOW_MODE", "display", "Window mode", "Fullscreen covers the monitor with no frame; Borderless windowed just drops the frame. Applied after the game finishes loading.", "windowed",
                 new string[] { "windowed", "borderless-window", "borderless" },
-                new string[] { "Windowed", "Borderless", "Borderless fullscreen" });
+                new string[] { "Windowed", "Borderless windowed", "Fullscreen (borderless)" });
             Tog("VICTORY_FRAMEGEN_EMA", "display", "Frame-time smoothing", "EMA pacing keeps generated frames evenly spaced.", "1");
             Tog("VICTORY_FRAMEGEN_AHEAD", "display", "Look-ahead submission", "Automatically set off while frame generation is enabled.", "1");
             Num("VICTORY_SUBMIT_FRAMES", "display", "Submitted frames", "2 = native pacing, 1 = smooth FG pacing. Auto-tuned with FG.", "2", 1, 3, 1, "fr");
@@ -341,7 +341,7 @@ namespace RizzAmd
             d["VICTORY_FIDELITYFX_FRAMEGEN"] = "0";
             d["VICTORY_SUBMIT_FRAMES"] = "2";
             d["VICTORY_OUTPUT"] = "1920x1080";
-            d["VICTORY_RENDER_SCALE"] = "0.85";
+            d["VICTORY_RENDER_SCALE"] = "1.0";
             d["VICTORY_UPSCALER"] = "7";
             d["VICTORY_TEXTURE_MAX"] = "2048";
             d["VICTORY_TEXTURE_LOOK_MS"] = "1000";
@@ -370,7 +370,7 @@ namespace RizzAmd
             d["VICTORY_TEXTURE_ROOM_PERCENT"] = "65";
             d["VICTORY_INPLACE"] = "3";
             d["VICTORY_WINDOW_KB"] = "64";
-            d["VICTORY_RENDER_SCALE"] = "0.7";
+            d["VICTORY_RENDER_SCALE"] = "0.6667";
             d["VICTORY_UPSCALER"] = "7";
             d["VICTORY_THIN_THREADS"] = "5";
             return d;
