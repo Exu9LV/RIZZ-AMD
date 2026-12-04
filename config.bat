@@ -1,8 +1,8 @@
 @echo off
 REM ============================================================================
-REM  RIZZ-AMD — Budget & 16 GB RAM Edition
-REM  Edit ONLY the two lines below to point to YOUR folder and YOUR executable!
-REM  Отредактируй ТОЛЬКО две строки ниже — укажи СВОЮ папку и СВОЙ запускной файл!
+REM  RIZZ AMD - game target
+REM  Edit ONLY the two lines below to point at YOUR folder and YOUR executable,
+REM  or just start rizz-amd.exe and use Browse... (it rewrites this file).
 REM ============================================================================
 
 set "GAME_DIR=D:\Torrentz\GTA6"

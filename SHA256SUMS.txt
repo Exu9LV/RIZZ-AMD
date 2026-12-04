@@ -1,9 +1,10 @@
-# RIZZ-AMD ENGINE (formerly RIZZ-AMD) — Wave 14 Binary, Launcher & Runtime DLL SHA-256 Checksums
-# Verify in PowerShell: Get-FileHash .\RIZZ_XEN.exe -Algorithm SHA256
+# RIZZ AMD - Wave 14 (Stage 3.8) launcher, runtime and DLL SHA-256 checksums
+# Verify in PowerShell: Get-FileHash .\RIZZ_AMD.exe -Algorithm SHA256
 # Or on Linux/macOS:    sha256sum -c SHA256SUMS.txt
+# The launcher can also do this: Tools -> Verify binaries
 
-00e9fe5176dbd0770c779f0a9632edf6cf374fe6dbb853a3b3e37560a799caa2  RIZZ_XEN.exe
-a17c45d481f17f2e945caa9f4464e6772e2dca42e2715a1c41e229c48917be03  RIZZ XEN Launcher.exe
+aee7766bbf58b0bbf9bb7c3f9ee1410b57a8b3ffbe197ab488f24c399e2dcec8  rizz-amd.exe
+a4cfe0aa75cb2e0e8f1d4cff26e6bda5b8939bc81b3fd13a04f43b77dd5979b2  RIZZ_AMD.exe
 70a6d47d335b4a15180544c01a35b84474522a369dc582d85fe057313a3aeaa0  D3D12/D3D12Core.dll
 e6843252f58b0341a0d80f6a20bc0d840643ee95bc48c22cac08745344577bb6  fidelityfx/amd_fidelityfx_framegeneration_dx12.dll
 e2191d3c0828be45eb8affd4e3ec0378f2293adc345b772a7170edcf3b021ecb  fidelityfx/amd_fidelityfx_loader_dx12.dll

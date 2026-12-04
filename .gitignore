@@ -3,4 +3,10 @@ data/
 logs/
 saves-backup/
 *.log
+# Written by the launcher on this machine (per-user settings / target path)
+rizz_config.bat
+custom_env.bat
 launcher_prefs.bat
+# Scratch output
+.tmp_*/
+tools/launcher/obj/

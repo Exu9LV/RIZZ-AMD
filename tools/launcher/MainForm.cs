@@ -1,0 +1,1121 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+
+namespace RizzAmd
+{
+    internal sealed class MainForm : Form, IMessageFilter
+    {
+        private const int WinW = 1120;
+        private const int WinH = 740;
+        private const int TitleH = 54;
+        private const int SideW = 252;
+        private const int HeadH = 84;
+        private const int FootH = 84;
+        private const int ContentW = WinW - SideW;
+        private const int CardX = 22;
+        private const int CardW = ContentW - 44;
+
+        private static readonly string[] DecimalKeys = { "VICTORY_AMBIENT", "VICTORY_AMBIENT_AIR", "VICTORY_AMBIENT_REFLECT" };
+        private static readonly string[] NonPresetKeys = { "RIZZ_EXTRA_ARGS", "RIZZ_WARM_JOBS", "RIZZ_WARM_MODE" };
+
+        private readonly string _root;
+        private readonly Dictionary<string, string> _values;
+        private readonly List<RzChip> _chips = new List<RzChip>();
+        private readonly List<RzNav> _navs = new List<RzNav>();
+
+        private string _gameExe = "";
+        private string _customEnv = "";
+        private string _pageId = "game";
+
+        private Panel _navHost;
+        private Panel _header;
+        private RzScroll _scroll;
+        private Panel _page;
+        private RzStatus _status;
+        private Label _title;
+        private Label _desc;
+        private Bitmap _logo;
+        private Hardware _hw;
+        private int _cy;
+
+        private RzToggle _aheadToggle;
+        private RzSlider _submitSlider;
+        private RzTextArea _envArea;
+
+        private sealed class Row
+        {
+            public RzRowText Label;
+            public Control Editor;
+            public int Height = 48;
+            public bool Full;
+        }
+
+        public MainForm(string startPage)
+        {
+            _root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            _values = Catalog.Defaults();
+
+            string gameExe;
+            string customEnv;
+            ConfigStore.Load(_root, _values, out gameExe, out customEnv);
+            _gameExe = gameExe;
+            _customEnv = customEnv;
+
+            BuildChrome();
+            Navigate(startPage == null || startPage.Length == 0 ? "game" : startPage);
+        }
+
+        // ------------------------------------------------------------- chrome
+        private void BuildChrome()
+        {
+            SuspendLayout();
+            FormBorderStyle = FormBorderStyle.None;
+            ClientSize = new Size(WinW, WinH);
+            StartPosition = FormStartPosition.CenterScreen;
+            BackColor = Theme.Bg;
+            Text = "RIZZ AMD Launcher";
+            DoubleBuffered = true;
+            KeyPreview = true;
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+                     ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+            try { this.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
+            catch { }
+
+            _logo = Theme.Logo(34);
+            _hw = Hardware.Probe();
+
+            using (GraphicsPath path = Theme.Round(new Rectangle(0, 0, WinW, WinH), 12))
+                Region = new Region(path);
+
+            _navHost = new Panel();
+            _navHost.BackColor = Theme.Sidebar;
+            _navHost.Bounds = new Rectangle(0, TitleH, SideW, WinH - TitleH);
+            _navHost.Paint += delegate(object s, PaintEventArgs e) { PaintNavHost(e.Graphics); };
+            Controls.Add(_navHost);
+
+            int navY = 24;
+            foreach (PageDef p in Catalog.Pages)
+            {
+                RzNav n = new RzNav(p.Title, 224, 38);
+                n.Location = new Point(14, navY);
+                string id = p.Id;
+                n.Click += delegate { Navigate(id); };
+                _navHost.Controls.Add(n);
+                _navs.Add(n);
+                navY += 40;
+            }
+
+            _header = new Panel();
+            _header.BackColor = Theme.Bg;
+            _header.Bounds = new Rectangle(SideW, TitleH, ContentW, HeadH);
+            _header.Paint += delegate(object s, PaintEventArgs e)
+            {
+                using (Pen p = new Pen(Theme.RowLine))
+                    e.Graphics.DrawLine(p, 0, _header.Height - 1, _header.Width, _header.Height - 1);
+            };
+            Controls.Add(_header);
+
+            _title = new Label();
+            _title.AutoSize = false;
+            _title.BackColor = Theme.Bg;
+            _title.ForeColor = Theme.Text;
+            _title.Font = Theme.H1;
+            _title.UseMnemonic = false;
+            _title.TextAlign = ContentAlignment.MiddleLeft;
+            _title.Bounds = new Rectangle(22, 6, 450, 36);
+            _header.Controls.Add(_title);
+
+            _desc = new Label();
+            _desc.AutoSize = false;
+            _desc.BackColor = Theme.Bg;
+            _desc.ForeColor = Theme.Muted;
+            _desc.Font = Theme.Small;
+            _desc.UseMnemonic = false;
+            _desc.TextAlign = ContentAlignment.MiddleLeft;
+            _desc.Bounds = new Rectangle(24, 44, 450, 18);
+            _header.Controls.Add(_desc);
+
+            int chipW = 116;
+            int gap = 8;
+            int cx = ContentW - 22 - (3 * chipW + 2 * gap);
+            foreach (PresetDef preset in Catalog.Presets())
+            {
+                RzChip chip = new RzChip(preset.Chip, chipW, 30);
+                chip.Location = new Point(cx, 27);
+                PresetDef captured = preset;
+                chip.Click += delegate { ApplyPreset(captured); };
+                _header.Controls.Add(chip);
+                _chips.Add(chip);
+                cx += chipW + gap;
+            }
+
+            _scroll = new RzScroll();
+            _scroll.Bounds = new Rectangle(SideW, TitleH + HeadH, ContentW, WinH - TitleH - HeadH - FootH);
+            _page = new Panel();
+            _page.BackColor = Theme.Bg;
+            _page.Size = new Size(ContentW - 12, 100);
+            _scroll.SetInner(_page);
+            Controls.Add(_scroll);
+
+            Panel footer = new Panel();
+            footer.BackColor = Theme.Bg;
+            footer.Bounds = new Rectangle(SideW, WinH - FootH, ContentW, FootH);
+            footer.Paint += delegate(object s, PaintEventArgs e)
+            {
+                using (Pen p = new Pen(Theme.RowLine))
+                    e.Graphics.DrawLine(p, 0, 0, footer.Width, 0);
+            };
+            Controls.Add(footer);
+
+            _status = new RzStatus(314, 22);
+            _status.Location = new Point(22, 32);
+            footer.Controls.Add(_status);
+
+            RzButton launch = new RzButton("Launch", BtnStyle.Accent, 150, 42);
+            launch.Location = new Point(ContentW - 22 - 150, 21);
+            launch.Click += delegate { LaunchGame(); };
+            footer.Controls.Add(launch);
+
+            RzButton warm = new RzButton("Warm Shaders", BtnStyle.Secondary, 140, 36);
+            warm.Location = new Point(launch.Left - 10 - 140, 24);
+            warm.Click += delegate { WarmShaders(); };
+            footer.Controls.Add(warm);
+
+            RzButton save = new RzButton("Save", BtnStyle.Ghost, 92, 36);
+            save.Location = new Point(warm.Left - 8 - 92, 24);
+            save.Click += delegate
+            {
+                if (SaveAll()) SetStatus("Settings saved to rizz_config.bat", Theme.Success);
+            };
+            footer.Controls.Add(save);
+
+            RzButton reset = new RzButton("Reset", BtnStyle.Ghost, 92, 36);
+            reset.Location = new Point(save.Left - 8 - 92, 24);
+            reset.Click += delegate { ApplyPreset(Catalog.Presets()[0]); };
+            footer.Controls.Add(reset);
+
+            RzTitleButton min = new RzTitleButton(false, 30, 26);
+            min.Location = new Point(WinW - 84, 14);
+            min.Click += delegate { WindowState = FormWindowState.Minimized; };
+            Controls.Add(min);
+
+            RzTitleButton close = new RzTitleButton(true, 30, 26);
+            close.Location = new Point(WinW - 48, 14);
+            close.Click += delegate { Close(); };
+            Controls.Add(close);
+
+            MouseDown += delegate(object s, MouseEventArgs e)
+            {
+                if (e.Button == MouseButtons.Left && e.Y < TitleH)
+                {
+                    ReleaseCapture();
+                    SendMessage(Handle, WM_NCLBUTTONDOWN, (IntPtr)HTCAPTION, IntPtr.Zero);
+                }
+            };
+
+            ResumeLayout();
+        }
+
+        private void PaintNavHost(Graphics g)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            string cap;
+            if (_hw.Warning.Length > 0) cap = _hw.Warning;
+            else cap = "Windows 10/11 \u00b7 Agility SDK 1.620.2";
+            Color capColor;
+            if (_hw.Warning.Length > 0) capColor = _hw.WarningColor;
+            else capColor = Theme.Dim;
+
+            int top = _navHost.Height - 124;
+            Rectangle card = new Rectangle(14, top, 224, 110);
+            Theme.Fill(g, Color.FromArgb(20, 24, 32), card, 10);
+            Theme.Edge(g, Theme.CardEdge, card, 10);
+            Theme.Txt(g, "SYSTEM", Theme.Tiny, Theme.Dim, new Rectangle(28, top + 10, 190, 14));
+            Theme.Txt(g, _hw.GpuName, Theme.BodyB, Theme.Text, new Rectangle(28, top + 26, 196, 20));
+            string mem = (_hw.VramGb > 0 ? _hw.VramGb.ToString("0.#") + " GB VRAM" : "VRAM n/a") + "  \u00b7  " +
+                         _hw.RamGb.ToString("0.#") + " GB RAM";
+            Theme.Txt(g, mem, Theme.Small, Theme.Muted, new Rectangle(28, top + 48, 196, 16));
+            Theme.TxtWrap(g, cap, Theme.Tiny, capColor, new Rectangle(28, top + 68, 196, 34));
+
+            int engineTop = top - 46;
+            Theme.Txt(g, "ENGINE", Theme.Tiny, Theme.Dim, new Rectangle(20, engineTop, 200, 12));
+            Theme.Txt(g, Catalog.EngineVersion, Theme.Small, Theme.Muted, new Rectangle(20, engineTop + 13, 210, 16));
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (SolidBrush b = new SolidBrush(Theme.Bg)) g.FillRectangle(b, ClientRectangle);
+
+            Rectangle bar = new Rectangle(0, 0, Width, TitleH);
+            using (SolidBrush b = new SolidBrush(Theme.Sidebar)) g.FillRectangle(b, bar);
+            using (Pen p = new Pen(Theme.RowLine)) g.DrawLine(p, 0, TitleH - 1, Width, TitleH - 1);
+            using (Pen p = new Pen(Theme.RowLine)) g.DrawLine(p, SideW, TitleH, SideW, Height - 1);
+
+            g.DrawImage(_logo, 18, 10, 34, 34);
+            Theme.Txt(g, "RIZZ AMD", Theme.BodyB, Theme.Text, new Rectangle(60, 8, 240, 20));
+            Theme.Txt(g, "LAUNCHER " + Catalog.LauncherVersion, Theme.Tiny, Theme.Dim, new Rectangle(61, 28, 240, 14));
+
+            using (Pen p = new Pen(Color.FromArgb(40, 46, 60)))
+                g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
+
+            base.OnPaint(e);
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ClassStyle |= 0x20000; // CS_DROPSHADOW
+                return cp;
+            }
+        }
+
+        // --------------------------------------------------------------- pages
+        private void Navigate(string id)
+        {
+            _pageId = id;
+            for (int i = 0; i < _navs.Count; i++)
+                _navs[i].Selected = Catalog.Pages[i].Id == id;
+            PageDef def = null;
+            foreach (PageDef p in Catalog.Pages) if (p.Id == id) def = p;
+            if (def != null)
+            {
+                _title.Text = def.Title;
+                _desc.Text = def.Subtitle;
+            }
+            RebuildPage();
+            _scroll.Reset();
+        }
+
+        private void RebuildPage()
+        {
+            _page.SuspendLayout();
+            Control[] old = new Control[_page.Controls.Count];
+            _page.Controls.CopyTo(old, 0);
+            _page.Controls.Clear();
+            foreach (Control c in old) c.Dispose();
+
+            _cy = 8;
+            _aheadToggle = null;
+            _submitSlider = null;
+            _envArea = null;
+
+            if (_pageId == "game") BuildGamePage();
+            else if (_pageId == "display") BuildDisplayPage();
+            else if (_pageId == "quality") BuildQualityPage();
+            else if (_pageId == "pipeline") BuildPipelinePage();
+            else if (_pageId == "memory") BuildMemoryPage();
+            else if (_pageId == "cpu") BuildCpuPage();
+            else if (_pageId == "upload") BuildUploadPage();
+            else if (_pageId == "advanced") BuildAdvancedPage();
+            else if (_pageId == "tools") BuildToolsPage();
+
+            _page.Height = _cy + 6;
+            _page.ResumeLayout();
+            _scroll.SetContentHeight(_page.Height);
+            UpdatePresetChips();
+        }
+
+        private void BuildGamePage()
+        {
+            List<Row> rows = new List<Row>();
+
+            Panel exeRow = new Panel();
+            exeRow.BackColor = Theme.Card;
+            exeRow.Size = new Size(300, 32);
+            RzText path = new RzText(_gameExe, 218, false);
+            path.Location = new Point(0, 0);
+            path.Changed += delegate { _gameExe = path.Value.Trim(); };
+            RzButton browse = new RzButton("Browse", BtnStyle.Secondary, 74, 32);
+            browse.Location = new Point(226, 0);
+            browse.Click += delegate { BrowseForGame(path); };
+            exeRow.Controls.Add(path);
+            exeRow.Controls.Add(browse);
+
+            Row exe = new Row();
+            exe.Label = new RzRowText("Game executable", "The unpacked game .exe. Saved to config.bat.", 455);
+            exe.Editor = exeRow;
+            rows.Add(exe);
+            rows.Add(RowOf("RIZZ_EXTRA_ARGS"));
+            AddCard("Target", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_SKIP_INTRO"));
+            rows.Add(RowOf("VICTORY_KBM_PC"));
+            rows.Add(RowOf("RIZZ_WARM_JOBS"));
+            rows.Add(RowOf("RIZZ_WARM_MODE"));
+            AddCard("Startup", rows);
+
+            AddNoteCard("First launch",
+                "The first launch compiles PSO shaders and can take 1\u20133 minutes. Later launches reuse the pipeline library in cache\\.\r\n\r\n" +
+                "In game: F2 or ~ releases the mouse, F3 toggles the FPS / frame-time HUD.\r\n\r\n" +
+                "Nothing here is permanent: every value is written to rizz_config.bat, and the CLI (rizz-amd.bat --help) can override it per run.");
+        }
+
+        private void BuildDisplayPage()
+        {
+            List<Row> rows = new List<Row>();
+            rows.Add(RowOf("RIZZ_FRAMEGEN"));
+            rows.Add(RowOf("VICTORY_FRAMEGEN_EMA"));
+            Row ahead = RowOf("VICTORY_FRAMEGEN_AHEAD");
+            _aheadToggle = (RzToggle)ahead.Editor;
+            rows.Add(ahead);
+            Row submit = RowOf("VICTORY_SUBMIT_FRAMES");
+            _submitSlider = (RzSlider)submit.Editor;
+            rows.Add(submit);
+            rows.Add(RowOf("VICTORY_FRAMEGEN_HUDLESS"));
+            AddCard("Frame generation", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_ALLOW_TEARING"));
+            rows.Add(RowOf("VICTORY_VSYNC"));
+            rows.Add(RowOf("VICTORY_FRAME_INTERVAL_MS"));
+            rows.Add(RowOf("VICTORY_TITLE_FPS"));
+            AddCard("Pacing & sync", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_PANEL"));
+            rows.Add(RowOf("VICTORY_PANEL_POS"));
+            AddCard("Overlay & input", rows);
+        }
+
+        private void BuildQualityPage()
+        {
+            List<Row> rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_FSR_PC"));
+            rows.Add(RowOf("VICTORY_AMBIENT"));
+            rows.Add(RowOf("VICTORY_AMBIENT_AIR"));
+            rows.Add(RowOf("VICTORY_AMBIENT_REFLECT"));
+            rows.Add(RowOf("VICTORY_SCALAR_SPLITS"));
+            AddCard("Lighting & scalars", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_SHOW_AFTER"));
+            rows.Add(RowOf("VICTORY_KEEP_SHOWN"));
+            rows.Add(RowOf("VICTORY_TEXTURE_AWAY_MS"));
+            rows.Add(RowOf("VICTORY_TEXTURE_NO_WAIT"));
+            rows.Add(RowOf("VICTORY_TEXTURE_LOOK_MS"));
+            AddCard("Texture streaming", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_TEXTURE_KEEP_PERCENT"));
+            rows.Add(RowOf("VICTORY_TEXTURE_ROOM_PERCENT"));
+            rows.Add(RowOf("VICTORY_TEXTURE_STAGE_MB"));
+            AddCard("Texture budgets (auto by default)", rows);
+        }
+
+        private void BuildPipelinePage()
+        {
+            List<Row> rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_SKIP_PIPELINES"));
+            rows.Add(RowOf("VICTORY_LIBRARY"));
+            rows.Add(RowOf("VICTORY_LIBRARY_STORE_LATER"));
+            rows.Add(RowOf("VICTORY_LIBRARY_SAVE_S"));
+            rows.Add(RowOf("VICTORY_PIPELINE_BOOK"));
+            AddCard("Cache & library", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_PIPELINE_WORKERS"));
+            rows.Add(RowOf("VICTORY_SCREEN_WORKERS"));
+            rows.Add(RowOf("VICTORY_COMPUTE_WAIT_MS"));
+            rows.Add(RowOf("VICTORY_COMPUTE_LATE_WAIT_MS"));
+            rows.Add(RowOf("VICTORY_SCREEN_WAIT_MS"));
+            rows.Add(RowOf("VICTORY_PIPELINE_WAIT_MS"));
+            rows.Add(RowOf("VICTORY_PIPELINE_FIRST_WAIT_MS"));
+            rows.Add(RowOf("VICTORY_PIPELINE_FIRST_CS_MS"));
+            AddCard("Workers & waits", rows);
+
+            rows = new List<Row>();
+            Row warm = new Row();
+            warm.Label = new RzRowText("Warm shaders now", "Compiles the pipelines in use before you start playing (closes the game).", 455);
+            RzButton run = new RzButton("Run warm-up", BtnStyle.Secondary, 140, 32);
+            run.BackColor = Theme.Card;
+            run.Click += delegate { WarmShaders(); };
+            warm.Editor = run;
+            rows.Add(warm);
+            AddCard("Warm-up", rows);
+        }
+
+        private void BuildMemoryPage()
+        {
+            List<Row> rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_RESIDENCY"));
+            rows.Add(RowOf("VICTORY_SEGMENT_TIGHT"));
+            rows.Add(RowOf("VICTORY_WAIT_RESIDENT"));
+            rows.Add(RowOf("VICTORY_KEEP_FREED"));
+            AddCard("Residency", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_SCRATCH_SPARE_MB"));
+            rows.Add(RowOf("VICTORY_READ_KEEP_MB"));
+            rows.Add(RowOf("VICTORY_STAGING_IDLE_MS"));
+            rows.Add(RowOf("VICTORY_WINDOW_IDLE_MS"));
+            rows.Add(RowOf("VICTORY_LIST_IDLE_MOST"));
+            rows.Add(RowOf("VICTORY_LIST_IDLE_TRIM_S"));
+            rows.Add(RowOf("VICTORY_LATE_WAIT_LISTS"));
+            rows.Add(RowOf("VICTORY_BURY_LAG"));
+            rows.Add(RowOf("VICTORY_SNAPSHOT_POOL"));
+            AddCard("Budgets & idle", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_STAGING_MAX_MB"));
+            rows.Add(RowOf("VICTORY_WINDOW_BUDGET_MB"));
+            rows.Add(RowOf("VICTORY_SEND_SPARE_MB"));
+            rows.Add(RowOf("VICTORY_CARD_BUFFERS_MIN_KB"));
+            rows.Add(RowOf("VICTORY_CARD_BUFFERS_MB"));
+            rows.Add(RowOf("VICTORY_CARD_ROOM_FOR_TARGETS_MB"));
+            AddCard("Hard budgets (auto by default)", rows);
+        }
+
+        private void BuildCpuPage()
+        {
+            List<Row> rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_THIN"));
+            rows.Add(RowOf("VICTORY_THIN_THREADS"));
+            rows.Add(RowOf("VICTORY_LAND_THREADS"));
+            rows.Add(RowOf("VICTORY_LAND_SKIP"));
+            rows.Add(RowOf("VICTORY_JOIN_PARTS"));
+            rows.Add(RowOf("VICTORY_HELPER_PRIORITY"));
+            AddCard("Worker pool", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_LANE_CORE"));
+            rows.Add(RowOf("VICTORY_STAGE3_UNPIN_AFFINITY"));
+            rows.Add(RowOf("VICTORY_WIDE_BACK"));
+            rows.Add(RowOf("VICTORY_WIDE_SPIN"));
+            rows.Add(RowOf("VICTORY_HEAP_RECHECK"));
+            AddCard("Scheduling", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_WC_NO_BACK"));
+            rows.Add(RowOf("VICTORY_WC_KEEP_STORES"));
+            rows.Add(RowOf("VICTORY_WC_NO_BACK_MIN_KB"));
+            AddCard("Write-combine memory", rows);
+        }
+
+        private void BuildUploadPage()
+        {
+            List<Row> rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_CARD_STEPS"));
+            rows.Add(RowOf("VICTORY_PLACED_ORDER"));
+            rows.Add(RowOf("VICTORY_FETCH_CHECK"));
+            rows.Add(RowOf("VICTORY_RELAY"));
+            rows.Add(RowOf("VICTORY_RELAY_COPY"));
+            rows.Add(RowOf("VICTORY_CARD_REHASH_RUNS"));
+            rows.Add(RowOf("VICTORY_JOIN_COPIES"));
+            rows.Add(RowOf("VICTORY_JOIN_BARRIERS"));
+            AddCard("Card & relay", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_UP_QUEUE"));
+            rows.Add(RowOf("VICTORY_INDIRECT_WINDOW"));
+            rows.Add(RowOf("VICTORY_INDIRECT_BATCH"));
+            rows.Add(RowOf("VICTORY_MAP_THREADS"));
+            rows.Add(RowOf("VICTORY_CARD_AWAKE"));
+            rows.Add(RowOf("VICTORY_UPLOAD_AHEAD"));
+            rows.Add(RowOf("VICTORY_HOLES_ONCE"));
+            rows.Add(RowOf("VICTORY_FILE_CACHE"));
+            rows.Add(RowOf("VICTORY_CLOSED_PLAN"));
+            AddCard("Queues & descriptors", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_PORT_JOURNAL"));
+            rows.Add(RowOf("VICTORY_PORT_GUARD"));
+            rows.Add(RowOf("VICTORY_PORT_DESCRIPTORS"));
+            rows.Add(RowOf("VICTORY_SWEEP_ASYNC"));
+            AddCard("Ports & sweeps", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_FILE_PHYSICAL"));
+            rows.Add(RowOf("VICTORY_STAGING_BAR"));
+            AddCard("Driver I/O (advanced)", rows);
+        }
+
+        private void BuildAdvancedPage()
+        {
+            List<Row> rows = new List<Row>();
+            Row env = new Row();
+            env.Label = new RzRowText("Extra environment lines",
+                "Raw batch lines sourced after rizz_config.bat. Example: set \"VICTORY_FOO=1\"", 784);
+            RzTextArea area = new RzTextArea(_customEnv, 784, 132);
+            area.Changed += delegate { _customEnv = area.Value; };
+            _envArea = area;
+            env.Editor = area;
+            env.Full = true;
+            env.Height = 12 + env.Label.Height + 8 + area.Height + 12;
+            rows.Add(env);
+            AddCard("Custom environment", rows);
+
+            List<Row> cfgRows = new List<Row>();
+            Row paths = new Row();
+            paths.Label = new RzRowText("Files in this folder",
+                "config.bat \u00b7 rizz_config.bat \u00b7 custom_env.bat \u00b7 rizz-amd.bat", 455);
+            RzButton openFolder = new RzButton("Open folder", BtnStyle.Secondary, 140, 32);
+            openFolder.BackColor = Theme.Card;
+            openFolder.Click += delegate { OpenFolder(); };
+            paths.Editor = openFolder;
+            cfgRows.Add(paths);
+
+            Row reload = new Row();
+            reload.Label = new RzRowText("Reload from disk", "Re-reads the batch files, discarding unsaved edits.", 455);
+            RzButton reloadBtn = new RzButton("Reload", BtnStyle.Ghost, 120, 32);
+            reloadBtn.BackColor = Theme.Card;
+            reloadBtn.Click += delegate { ReloadFromDisk(); };
+            reload.Editor = reloadBtn;
+            cfgRows.Add(reload);
+            AddCard("Config files", cfgRows);
+
+            AddNoteCard("How overrides work",
+                "Precedence: engine defaults \u2192 config.bat (game path) \u2192 rizz_config.bat (this launcher) \u2192 custom_env.bat \u2192 command-line flags.\r\n\r\n" +
+                "rizz-amd.bat --help lists every CLI flag; --dump prints the fully resolved environment and exits without starting the game.");
+        }
+
+        private void BuildToolsPage()
+        {
+            List<Row> rows = new List<Row>();
+            rows.Add(ButtonRow("Warm shaders", "Compile the pipelines in use into the cache before playing.", "Run warm-up", BtnStyle.Secondary, delegate { WarmShaders(); }));
+            rows.Add(ButtonRow("Verify binaries", "Checks RIZZ_AMD.exe and the runtime DLLs against SHA256SUMS.txt.", "Verify", BtnStyle.Secondary, delegate { VerifyBinaries(); }));
+            rows.Add(ButtonRow("Export diagnostics", "Sanitized hardware + log report for a bug report.", "Export logs", BtnStyle.Secondary, delegate { RunBatch("collect_logs.bat", "Log collector"); }));
+            AddCard("Maintenance", rows);
+
+            rows = new List<Row>();
+            rows.Add(ButtonRow("Backup saves", "Copies data\\ to saves-backup\\ with a timestamped snapshot.", "Backup", BtnStyle.Ghost, delegate { RunBatch("backup_saves.bat", "Save backup"); }));
+            rows.Add(ButtonRow("16 GB pagefile helper", "Sets C:\\pagefile.sys to 16\u201332 GB. Needs administrator approval.", "Configure", BtnStyle.Ghost, delegate { PagefileHelper(); }));
+            rows.Add(ButtonRow("Open logs folder", "Where last_run.log and bug reports are written.", "Open", BtnStyle.Ghost, delegate { OpenLogs(); }));
+            rows.Add(ButtonRow("Open README", "Requirements, quick start and troubleshooting.", "Open", BtnStyle.Ghost, delegate { OpenReadme(); }));
+            AddCard("Utilities", rows);
+
+            AddNoteCard("Troubleshooting",
+                "Black screen or OOM on 8\u201312 GB VRAM? Apply the Safe preset, keep frame generation off, and set a 32\u201348 GB pagefile.\r\n\r\n" +
+                "Launcher will not start? Run rizz-amd.bat --help to use the CLI path instead.\r\n\r\n" +
+                "Docs: docs\\en\\running.md and docs\\en\\faq-and-troubleshooting.md.");
+        }
+
+        private Row ButtonRow(string title, string desc, string text, BtnStyle style, EventHandler handler)
+        {
+            Row r = new Row();
+            r.Label = new RzRowText(title, desc, 455);
+            RzButton b = new RzButton(text, style, 140, 32);
+            b.BackColor = Theme.Card;
+            b.Click += handler;
+            r.Editor = b;
+            return r;
+        }
+
+        // ------------------------------------------------------------- layout
+        private Row RowOf(string key)
+        {
+            Option o = Catalog.Find(key);
+            Row r = new Row();
+            r.Label = new RzRowText(o.Label, o.Desc, 455);
+            switch (o.Kind)
+            {
+                case OptKind.Toggle: r.Editor = MakeToggle(o); break;
+                case OptKind.Number: r.Editor = MakeSlider(o); break;
+                case OptKind.NumberAuto: r.Editor = MakeAuto(o); break;
+                case OptKind.Choice: r.Editor = MakeSelect(o); break;
+                default: r.Editor = MakeText(o); break;
+            }
+            return r;
+        }
+
+        private void AddCard(string title, List<Row> rows)
+        {
+            int h = 44;
+            foreach (Row r in rows) h += r.Height;
+            h += 14;
+
+            RzCard card = new RzCard(title, CardW, h);
+            card.Location = new Point(CardX, _cy);
+            int y = 44;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                Row r = rows[i];
+                if (i > 0)
+                {
+                    Panel sep = new Panel();
+                    sep.BackColor = Theme.RowLine;
+                    sep.Bounds = new Rectangle(20, y, CardW - 40, 1);
+                    card.Controls.Add(sep);
+                }
+                if (r.Full)
+                {
+                    r.Label.Location = new Point(20, y + 12);
+                    card.Controls.Add(r.Label);
+                    int ey = y + 12 + r.Label.Height + 8;
+                    r.Editor.Location = new Point(20, ey);
+                    card.Controls.Add(r.Editor);
+                }
+                else
+                {
+                    r.Label.Location = new Point(20, y + Math.Max(0, (r.Height - r.Label.Height) / 2));
+                    card.Controls.Add(r.Label);
+                    r.Editor.Location = new Point(CardW - 20 - r.Editor.Width, y + (r.Height - r.Editor.Height) / 2);
+                    card.Controls.Add(r.Editor);
+                }
+                y += r.Height;
+            }
+            _page.Controls.Add(card);
+            _cy += h + 14;
+        }
+
+        private void AddNoteCard(string title, string text)
+        {
+            Label l = new Label();
+            l.AutoSize = false;
+            l.BackColor = Theme.Card;
+            l.ForeColor = Theme.Muted;
+            l.Font = Theme.Small;
+            l.UseMnemonic = false;
+            Size sz = TextRenderer.MeasureText(text, Theme.Small, new Size(784, 2000), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            l.Size = new Size(784, sz.Height + 6);
+            l.Text = text;
+
+            int h = 44 + l.Height + 22;
+            RzCard card = new RzCard(title, CardW, h);
+            card.Location = new Point(CardX, _cy);
+            l.Location = new Point(20, 46);
+            card.Controls.Add(l);
+            _page.Controls.Add(card);
+            _cy += h + 14;
+        }
+
+        // ------------------------------------------------------------ bindings
+        private string Val(string key) { return ConfigStore.Get(_values, key); }
+
+        private void Set(string key, string value) { _values[key] = value ?? ""; }
+
+        private RzToggle MakeToggle(Option o)
+        {
+            RzToggle t = new RzToggle();
+            t.Checked = Val(o.Key) == "1";
+            t.Changed += delegate
+            {
+                Set(o.Key, t.Checked ? "1" : "0");
+                if (o.Key == "RIZZ_FRAMEGEN") ApplyFrameGenCoupling();
+                UpdatePresetChips();
+            };
+            return t;
+        }
+
+        private RzSlider MakeSlider(Option o)
+        {
+            int def;
+            if (!int.TryParse(o.Def, out def)) def = o.Min;
+            int v;
+            if (!int.TryParse(Val(o.Key), out v)) v = def;
+            RzSlider s = new RzSlider(o.Min, o.Max, o.Step, o.Unit);
+            s.Value = v;
+            s.Changed += delegate { Set(o.Key, s.Value.ToString()); UpdatePresetChips(); };
+            return s;
+        }
+
+        private RzText MakeText(Option o)
+        {
+            RzText t = new RzText(Val(o.Key), 300, o.Kind == OptKind.Hex);
+            t.Changed += delegate { Set(o.Key, t.Value.Trim()); UpdatePresetChips(); };
+            return t;
+        }
+
+        private RzText MakeAuto(Option o)
+        {
+            RzText t = new RzText(Val(o.Key), 300, false);
+            t.Changed += delegate { Set(o.Key, t.Value.Trim()); UpdatePresetChips(); };
+            return t;
+        }
+
+        private RzSelect MakeSelect(Option o)
+        {
+            RzSelect s = new RzSelect(o.Values, o.Labels, Val(o.Key), 240);
+            s.Changed += delegate { Set(o.Key, s.Value); UpdatePresetChips(); };
+            return s;
+        }
+
+        private void ApplyFrameGenCoupling()
+        {
+            bool fg = Val("RIZZ_FRAMEGEN") == "1";
+            Set("VICTORY_FIDELITYFX_FRAMEGEN", fg ? "1" : "0");
+            Set("VICTORY_FRAMEGEN_HUDLESS", "1");
+            if (fg)
+            {
+                Set("VICTORY_FRAMEGEN_AHEAD", "0");
+                Set("VICTORY_SUBMIT_FRAMES", "1");
+            }
+            if (_aheadToggle != null) _aheadToggle.Checked = Val("VICTORY_FRAMEGEN_AHEAD") == "1";
+            if (_submitSlider != null)
+            {
+                int n;
+                if (int.TryParse(Val("VICTORY_SUBMIT_FRAMES"), out n)) _submitSlider.Value = n;
+            }
+        }
+
+        private void UpdatePresetChips()
+        {
+            string match = Catalog.MatchPreset(_values);
+            List<PresetDef> presets = Catalog.Presets();
+            for (int i = 0; i < _chips.Count && i < presets.Count; i++)
+                _chips[i].Active = presets[i].Key == match;
+        }
+
+        private void ApplyPreset(PresetDef preset)
+        {
+            string extra = Val("RIZZ_EXTRA_ARGS");
+            string jobs = Val("RIZZ_WARM_JOBS");
+            string mode = Val("RIZZ_WARM_MODE");
+
+            foreach (KeyValuePair<string, string> kv in preset.Values) _values[kv.Key] = kv.Value;
+            _values["RIZZ_PROFILE"] = preset.Key;
+            _values["RIZZ_EXTRA_ARGS"] = extra;
+            _values["RIZZ_WARM_JOBS"] = jobs;
+            _values["RIZZ_WARM_MODE"] = mode;
+
+            RebuildPage();
+            SetStatus("Preset applied: " + preset.Title, Theme.AccentHot);
+        }
+
+        /// <summary>Applies a preset by key (used by the --shot review mode).</summary>
+        public void ApplyPresetByKey(string key)
+        {
+            foreach (PresetDef p in Catalog.Presets())
+            {
+                if (p.Key == key) { ApplyPreset(p); return; }
+            }
+        }
+        // -------------------------------------------------------------- status
+        private void SetStatus(string message, Color color)
+        {
+            _status.Message = message;
+            _status.Dot = color;
+            _status.Invalidate();
+        }
+
+        // -------------------------------------------------------------- saving
+        private bool ValidateValues()
+        {
+            foreach (Option o in Catalog.All)
+            {
+                string v = Val(o.Key).Trim();
+                if (o.Kind == OptKind.NumberAuto)
+                {
+                    if (v.Length == 0) continue;
+                    int n;
+                    if (!int.TryParse(v, out n) || n < 0)
+                    {
+                        SetStatus(o.Label + ": enter a whole number or leave it empty.", Theme.Danger);
+                        Navigate(o.Page);
+                        return false;
+                    }
+                }
+                else if (o.Kind == OptKind.Hex)
+                {
+                    if (!Regex.IsMatch(v, "^[0-9a-fA-F]+(,[0-9a-fA-F]+)*$"))
+                    {
+                        SetStatus(o.Label + ": use hex digits, e.g. 240cb516c1af0bc3.", Theme.Danger);
+                        Navigate(o.Page);
+                        return false;
+                    }
+                }
+                else if (o.Kind == OptKind.Text && IsDecimal(o.Key))
+                {
+                    double d;
+                    if (!double.TryParse(v.Replace(',', '.'), System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out d))
+                    {
+                        SetStatus(o.Label + ": enter a number such as 0.75.", Theme.Danger);
+                        Navigate(o.Page);
+                        return false;
+                    }
+                    _values[o.Key] = d.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+                }
+            }
+            return true;
+        }
+
+        private static bool IsDecimal(string key)
+        {
+            foreach (string k in DecimalKeys) if (k == key) return true;
+            return false;
+        }
+
+        private bool SaveAll()
+        {
+            if (!ValidateValues()) return false;
+            ApplyFrameGenCoupling();
+            string profile = Catalog.MatchPreset(_values);
+            _values["RIZZ_PROFILE"] = profile.Length > 0 ? profile : "custom";
+            ConfigStore.SaveGame(_root, _gameExe);
+            ConfigStore.SaveSettings(_root, _values);
+            ConfigStore.SaveCustomEnv(_root, _customEnv);
+            return true;
+        }
+
+        private void ReloadFromDisk()
+        {
+            Dictionary<string, string> fresh = Catalog.Defaults();
+            string gameExe;
+            string customEnv;
+            ConfigStore.Load(_root, fresh, out gameExe, out customEnv);
+            _values.Clear();
+            foreach (KeyValuePair<string, string> kv in fresh) _values[kv.Key] = kv.Value;
+            _gameExe = gameExe;
+            _customEnv = customEnv;
+            RebuildPage();
+            SetStatus("Reloaded config.bat and rizz_config.bat", Theme.Success);
+        }
+
+        // -------------------------------------------------------------- actions
+        private void BrowseForGame(RzText box)
+        {
+            using (OpenFileDialog dlg = new OpenFileDialog())
+            {
+                dlg.Title = "Select the game executable";
+                dlg.Filter = "Executable files (*.exe)|*.exe|All files (*.*)|*.*";
+                try
+                {
+                    string dir = Path.GetDirectoryName(_gameExe);
+                    if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir)) dlg.InitialDirectory = dir;
+                    else dlg.InitialDirectory = _root;
+                }
+                catch { dlg.InitialDirectory = _root; }
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                _gameExe = dlg.FileName;
+                if (box != null) box.Value = dlg.FileName;
+                SetStatus("Target set to " + Path.GetFileName(dlg.FileName), Theme.Success);
+            }
+        }
+
+        private void LaunchGame()
+        {
+            if (_gameExe.Trim().Length == 0 || !File.Exists(_gameExe))
+            {
+                SetStatus("Game executable not found \u2014 pick it with Browse.", Theme.Danger);
+                BrowseForGame(null);
+                if (_gameExe.Trim().Length == 0 || !File.Exists(_gameExe)) return;
+                RebuildPage();
+            }
+            if (!SaveAll()) return;
+
+            string bat = Path.Combine(_root, "rizz-amd.bat");
+            if (!File.Exists(bat))
+            {
+                SetStatus("rizz-amd.bat is missing next to the launcher.", Theme.Danger);
+                return;
+            }
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("cmd.exe",
+                    "/c \"\"" + bat + "\" --no-gui --no-pause --no-wait\"");
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                psi.WorkingDirectory = _root;
+                Process.Start(psi);
+                SetStatus("Launching " + Path.GetFileName(_gameExe) + " \u2026", Theme.Success);
+                Timer t = new Timer();
+                t.Interval = 800;
+                t.Tick += delegate { t.Stop(); t.Dispose(); Close(); };
+                t.Start();
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Could not start the runtime: " + ex.Message, Theme.Danger);
+            }
+        }
+
+        private void WarmShaders()
+        {
+            if (!SaveAll()) return;
+            RunBatch("warm_shaders.bat", "Shader warm-up");
+        }
+
+        private void RunBatch(string file, string label)
+        {
+            string path = Path.Combine(_root, file);
+            if (!File.Exists(path))
+            {
+                SetStatus(file + " is missing next to the launcher.", Theme.Danger);
+                return;
+            }
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("cmd.exe", "/c \"\"" + path + "\"\"");
+                psi.UseShellExecute = true;
+                psi.WorkingDirectory = _root;
+                psi.WindowStyle = ProcessWindowStyle.Normal;
+                Process.Start(psi);
+                SetStatus(label + " started in a console window.", Theme.AccentHot);
+            }
+            catch (Exception ex)
+            {
+                SetStatus(label + " failed: " + ex.Message, Theme.Danger);
+            }
+        }
+
+        private void PagefileHelper()
+        {
+            string path = Path.Combine(_root, "pagefile_16gb_ram.ps1");
+            if (!File.Exists(path))
+            {
+                SetStatus("pagefile_16gb_ram.ps1 is missing.", Theme.Danger);
+                return;
+            }
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("powershell.exe",
+                    "-NoProfile -ExecutionPolicy Bypass -File \"" + path + "\"");
+                psi.UseShellExecute = true;
+                psi.Verb = "runas";
+                psi.WorkingDirectory = _root;
+                Process.Start(psi);
+                SetStatus("Pagefile helper started \u2014 approve the Windows prompt.", Theme.Warn);
+            }
+            catch
+            {
+                SetStatus("Pagefile helper cancelled.", Theme.Dim);
+            }
+        }
+
+        private void OpenLogs()
+        {
+            string dir = Path.Combine(_root, "logs");
+            try
+            {
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                Process.Start("explorer.exe", dir);
+                SetStatus("Opened logs folder.", Theme.Dim);
+            }
+            catch (Exception ex) { SetStatus("Could not open logs: " + ex.Message, Theme.Danger); }
+        }
+
+        private void OpenFolder()
+        {
+            try
+            {
+                Process.Start("explorer.exe", _root);
+                SetStatus("Opened the launch folder.", Theme.Dim);
+            }
+            catch (Exception ex) { SetStatus("Could not open the folder: " + ex.Message, Theme.Danger); }
+        }
+
+        private void OpenReadme()
+        {
+            string path = Path.Combine(_root, "README.md");
+            if (!File.Exists(path)) { SetStatus("README.md not found.", Theme.Danger); return; }
+            try
+            {
+                Process.Start(path);
+                SetStatus("Opened README.md.", Theme.Dim);
+            }
+            catch (Exception ex) { SetStatus("Could not open README: " + ex.Message, Theme.Danger); }
+        }
+
+        private void VerifyBinaries()
+        {
+            string sums = Path.Combine(_root, "SHA256SUMS.txt");
+            if (!File.Exists(sums)) { SetStatus("SHA256SUMS.txt not found.", Theme.Danger); return; }
+
+            int ok = 0, bad = 0, missing = 0;
+            StringBuilder problems = new StringBuilder();
+            string[] lines;
+            try { lines = File.ReadAllLines(sums); }
+            catch (Exception ex) { SetStatus("Could not read SHA256SUMS.txt: " + ex.Message, Theme.Danger); return; }
+
+            foreach (string raw in lines)
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#")) continue;
+                int sp = line.IndexOf("  ");
+                if (sp <= 0) continue;
+                string expect = line.Substring(0, sp).Trim().ToLowerInvariant();
+                string rel = line.Substring(sp + 2).Trim();
+                string full = Path.Combine(_root, rel.Replace('/', Path.DirectorySeparatorChar));
+                if (!File.Exists(full)) { missing++; problems.AppendLine("missing   " + rel); continue; }
+                string actual;
+                try { actual = HashFile(full); }
+                catch (Exception ex) { missing++; problems.AppendLine("unreadable " + rel + " (" + ex.Message + ")"); continue; }
+                if (actual == expect) ok++;
+                else { bad++; problems.AppendLine("mismatch  " + rel); }
+            }
+
+            if (bad == 0 && missing == 0)
+            {
+                SetStatus("Checksums OK: " + ok + " files verified.", Theme.Success);
+                MessageBox.Show(this, "All " + ok + " files match SHA256SUMS.txt.", "RIZZ AMD \u2014 verify",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                SetStatus("Checksums: " + ok + " OK, " + bad + " mismatched, " + missing + " missing.", Theme.Danger);
+                MessageBox.Show(this, problems.ToString(), "RIZZ AMD \u2014 verification problems",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private static string HashFile(string path)
+        {
+            using (FileStream fs = File.OpenRead(path))
+            using (SHA256 sha = new SHA256CryptoServiceProvider())
+            {
+                byte[] hash = sha.ComputeHash(fs);
+                StringBuilder sb = new StringBuilder(hash.Length * 2);
+                foreach (byte b in hash) sb.Append(b.ToString("x2"));
+                return sb.ToString();
+            }
+        }
+
+        // ------------------------------------------------------------ form glue
+        [DllImport("user32.dll")]
+        private static extern bool ReleaseCapture();
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        private const int WM_NCLBUTTONDOWN = 0xA1;
+        private const int HTCAPTION = 2;
+        private const int WM_MOUSEWHEEL = 0x020A;
+
+        public bool PreFilterMessage(ref Message m)
+        {
+            if (m.Msg == WM_MOUSEWHEEL && _scroll != null)
+            {
+                Point p = Cursor.Position;
+                if (_scroll.RectangleToScreen(_scroll.ClientRectangle).Contains(p))
+                {
+                    int delta = (short)((long)m.WParam >> 16);
+                    _scroll.Wheel(delta);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            Application.AddMessageFilter(this);
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            Application.RemoveMessageFilter(this);
+            base.OnFormClosed(e);
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape) Close();
+            base.OnKeyDown(e);
+        }
+    }
+}

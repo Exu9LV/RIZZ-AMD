@@ -1,7 +1,7 @@
 @echo off
 setlocal
 REM ============================================================================
-REM  PRESET 1: Main — Pure Native (Zero Latency, Stage 3.8 Recommended)
+REM  PRESET 1: Main - pure native (zero latency, Stage 3.8 recommended)
 REM ============================================================================
 for %%I in ("%~dp0..") do set "ROOT=%%~fI"
-call "%ROOT%\RIZZ XEN.bat" --no-gui --main --nofg
+call "%ROOT%\rizz-amd.bat" --no-gui --main --nofg

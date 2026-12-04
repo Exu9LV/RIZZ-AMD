@@ -1,65 +1,125 @@
-# RIZZ-AMD ENGINE — formerly RIZZ-AMD
+# RIZZ AMD
 
-**RIZZ-AMD ENGINE is the continuation of RIZZ-AMD under a new name.** An open-source Win64 PE32+ and Direct3D 12 compatibility runtime with a graphical launcher, engineered for real-world performance on everyday hardware (6-core CPUs, 16 GB RAM, and AMD Radeon RDNA2+ GPUs). Supply your own target executable and content.
+**RIZZ AMD is an open-source Win64 (PE32+) and Direct3D 12 compatibility runtime with a graphical launcher**, tuned for real-world performance on everyday hardware: 6-core CPUs, 16 GB RAM, and AMD Radeon RDNA2+ graphics. You supply your own target executable and content.
 
-[Русская версия (README.ru.md)](README.ru.md)
+The package ships a fully rebranded **RIZZ AMD launcher** (`rizz-amd.exe`) with every runtime knob exposed, three one-click presets, shader warm-up, checksum verification and maintenance tools.
 
-## Repository branches
+![RIZZ AMD launcher](docs/screenshots/launcher.png)
 
-- **[`main`](https://github.com/crossducking/RIZZ-AMD/tree/main) — Stable ready-to-run release (Wave 14 · Stage 3.8 + safe tuned defaults):** prebuilt runtime, `.NET 8 WPF` launcher, Agility SDK, FidelityFX DLLs, and presets.
-- **[`dev`](https://github.com/crossducking/RIZZ-AMD/tree/dev) — Full development source snapshot:** Rust runtime + launcher source code, tests, and build tooling.
-- **[`v2-clean`](https://github.com/crossducking/RIZZ-AMD/tree/v2-clean) — v2 overview and roadmap:** the next runtime for budget and mid-range PCs; active development is local.
+## What is in the box
 
----
-
-## Why `main` is on Wave 14 (with upgraded launch defaults)
-
-We intentionally rolled `main` back from experimental Wave 15/16 builds to **Wave 14 (Stage 3.8, `4af821b`)** and tuned its default launch parameters so users get the best combination of **visual stability** and **native FPS**:
-
-- **No post-Wave 14 mesh deformation regressions:** later experimental descriptor changes introduced intermittent character mesh/face stretching. Wave 14 predates that regression completely.
-- **Peak measured native FPS on 6-core / 16 GB RAM systems:** **17.8–19.9 native FPS** in open scenes (`p50` 52–56 ms, `p99` 78–92 ms) and **16.3–17.0 native FPS** in dense 10k-draw scenes on Ryzen 5 5600 + 16 GB DDR4 + RX 9060 XT (and **~31 native / 62–63 FG** on Ryzen 7 7800X3D).
-- **Major memory & allocation wins:** `ro_tex_epoch` SRV invariance, `SharedShadowPool`, and `State::reset` buffer reuse reduce WDDM kernel allocations by **542×** and lower RAM working set by ~3.7 GB.
-- **Upgraded safe script defaults (`RIZZ XEN.bat`):** `VICTORY_FILE_PHYSICAL=0` and `VICTORY_STAGING_BAR=0` are now off by default in the Main profile to eliminate crashes and stalls on Windows 10 WDDM 2.7 and non-ReBAR systems. Safe Mode (`presets\4_Safe_Mode_8GB_12GB_VRAM.bat`) enables `VICTORY_FILE_PHYSICAL=1` and tighter VRAM budgets for 8–12 GB GPUs.
-
----
-
-## What we are building next (`v2-clean`)
-
-**All active v2 development is currently local.** We are rebuilding the runtime for budget and mid-range PCs, aiming for steadier frame times, lower memory pressure, and more predictable behaviour.
-
-As of 1 December 2026, the local prototype passes early startup, creates worker threads, and reaches the point where data loading needs to take over. Research for the next stages is documented, and individual experiments have shown promising results. Integration and hardware checks still have open issues; a complete rendered run and an overall FPS gain have not yet been demonstrated by this milestone.
-
-We have learned that a 16 GB target must account for the whole system, and that isolated improvements need to prove useful in real runs. The current priority is to close startup gaps and open checks, then connect the next stages and reach first frames. Stability, budget-PC validation, and public testing follow.
-
-The public [`v2-clean`](https://github.com/crossducking/RIZZ-AMD/tree/v2-clean) branch contains only the overview, current progress, and roadmap. Use `main` for the ready-to-run Wave 14 package. No v2 release date or specific performance gain is promised.
-
----
+| File | Purpose |
+|---|---|
+| `rizz-amd.exe` | Graphical launcher — all options, presets, warm-up, tools |
+| `rizz-amd.bat` | Scriptable bootstrap and CLI entry point (the launcher uses it too) |
+| `RIZZ_AMD.exe` | Wave 14 / Stage 3.8 runtime with bundled Agility SDK 1.620.2 |
+| `warm_shaders.bat` | Pre-compiles the pipelines in use into the shader cache |
+| `presets\*.bat` | Main · Native, Main · FG 2x and Safe · 8–12 GB shortcuts |
+| `D3D12\`, `fidelityfx\` | Agility SDK runtime and FidelityFX 3.1.6 DLLs |
 
 ## Requirements
 
-Windows 10 or 11 (64-bit), an `x86-64-v3` CPU (AVX2), an AMD Radeon RDNA2 or newer GPU with DirectX 12 Ultimate mesh shader support (8–16 GB VRAM), 16 GB RAM, and an SSD. The graphical launcher requires the **.NET 8 Desktop Runtime**.
+- Windows 10 or 11, 64-bit.
+- An `x86-64-v3` CPU (AVX2).
+- AMD Radeon RDNA2 or newer with DirectX 12 Ultimate mesh shaders, 8–16 GB VRAM.
+- 16 GB RAM and an SSD.
+- **No extra runtime to install:** the launcher targets .NET Framework 4.8, which is part of Windows 10 (1903+) and Windows 11.
 
 ## Quick start
 
-1. Download and extract the entire `main` package into one SSD folder (keep `D3D12\`, `fidelityfx\`, and `presets\` intact).
-2. Run `RIZZ XEN Launcher.exe` (or `RIZZ XEN.bat`) and select your target executable (or edit `config.bat`).
-3. Optional: run `warm_shaders.bat` before launching to pre-warm cached pipelines.
-4. Always verify binaries against [`SHA256SUMS.txt`](SHA256SUMS.txt).
+1. Extract the entire package into one SSD folder — keep `D3D12\`, `fidelityfx\`, `presets\` and the executables together.
+2. Start `rizz-amd.exe`.
+3. Click **Browse** and select your unpacked game `.exe` (saved to `config.bat`).
+4. Pick a preset, adjust anything you like, then press **Launch**.
+5. Optional: press **Warm Shaders** once before your first run — the first launch otherwise compiles PSO shaders for 1–3 minutes.
 
-Detailed docs: [Running](docs/en/running.md) · [Performance](docs/en/performance.md) · [Changelog](docs/en/changelog.md) · [Troubleshooting](docs/en/faq-and-troubleshooting.md) · [Security & Build](docs/en/security-and-build.md).
+## The launcher
+
+Every setting the runtime reads is available in the UI and persisted to disk, so you can tune the game exactly the way you want before it starts.
+
+- **Game & Launch** — target executable, extra command-line arguments, intro skip, PC input, shader warm-up jobs.
+- **Display & Frame Gen** — FSR 3.1.6 frame generation, EMA smoothing, look-ahead, submitted frames, HUD-less capture, tearing / VSync, frame-interval cap, FPS HUD and its corner.
+- **Rendering Quality** — FSR upscaler, ambient light multipliers, scalar splits, texture streaming timings and texture budgets.
+- **Shaders & Pipelines** — skip hash, pipeline library cache, save interval, worker threads and every wait cap.
+- **Memory & VRAM** — residency, segment tightness, staging / window / scratch budgets, idle trims, lists and pools.
+- **Threads & CPU** — worker pool sizes, lane/core binding, affinity virtualisation, spinning, join parts, write-combine memory.
+- **Upload & Relay** — card steps, relay levels, descriptor ports, indirect batching, file-backed uploads and BAR staging.
+- **Advanced** — raw `custom_env.bat` lines, config file shortcuts, reload from disk.
+- **Tools** — warm shaders, verify binaries against `SHA256SUMS.txt`, export a sanitized diagnostics report, back up saves, configure a 16–32 GB pagefile, open logs or the README.
+
+The sidebar also shows a live hardware preflight (GPU, VRAM, RAM) and warns you when the detected card falls outside the supported range.
+
+![Display and frame generation page](docs/screenshots/launcher-display.png)
+
+## Presets
+
+| Preset | What it does |
+|---|---|
+| **Main · Native** | Stage 3.8 defaults for 12–16 GB VRAM, frame generation off, lowest latency. |
+| **Main · FG 2x** | Same profile with FSR 3.1.6 HUD-less frame generation 2x and single-frame submission pacing. |
+| **Safe · 8–12 GB** | Tight VRAM budgets, `VICTORY_FILE_PHYSICAL=1`, VSync on, frame generation off for 8–12 GB cards. |
+
+Presets are starting points: every value they set can be changed afterwards, and the active preset is highlighted only while all of its values still match.
+
+## Settings files and CLI
+
+| File | Contents |
+|---|---|
+| `config.bat` | `GAME_DIR` / `GAME_EXE` — the game target, written by the launcher or edited by hand. |
+| `rizz_config.bat` | Every launcher setting, generated on save. Re-read on every start. |
+| `custom_env.bat` | Optional raw batch lines, sourced last (power users). |
+
+Load order: built-in defaults → `config.bat` → `rizz_config.bat` → `custom_env.bat` → command-line flags.
+
+```bat
+REM GUI
+rizz-amd.exe
+
+REM headless with saved settings
+rizz-amd.bat --no-gui
+
+REM force a preset for one run
+rizz-amd.bat --no-gui --safe --nofg
+rizz-amd.bat --no-gui --main --fg
+
+REM pre-compile pipelines, then exit
+rizz-amd.bat --warm
+
+REM print the fully resolved environment (everything the runtime will see)
+rizz-amd.bat --dump
+```
+
+`rizz-amd.bat --help` lists every flag. `rizz-amd.exe --reset` rewrites `rizz_config.bat` with the default Main profile while keeping your game target and extra environment.
+
+## Performance (Wave 14)
+
+Native FPS (frame generation off) is always reported separately from FSR 3.1.6 Frame Generation 2x display FPS.
+
+| System | Native FPS | Frame time p50 / p99 | Display FPS (FG 2x) |
+|---|---:|---:|---:|
+| Ryzen 5 5600, RX 9060 XT 16 GB, 16 GB DDR4 — open world | 17.8–19.9 | 52–56 / 78–92 ms | 35–40 |
+| Ryzen 5 5600, RX 9060 XT 16 GB, 16 GB DDR4 — 10k draws | 16.3–17.0 | 58–60 / 83–96 ms | 32–34 |
+| Ryzen 7 7800X3D, RX 9060 XT 16 GB | ~31 | — | 62–63 |
+| Ryzen 5 5500X3D, RX 7600 8 GB, Safe Mode | 12.7 | 68.9 / 242.3 ms | 24.9 |
+
+Measured at 1080p, ray tracing off, warm shader cache. See [docs/en/performance.md](docs/en/performance.md) for details.
+
+## Troubleshooting
+
+- **Launcher does not start** — run `rizz-amd.bat --no-gui` as a fallback; the CLI path does not need the GUI stack.
+- **Game executable not found** — use Browse, or edit `GAME_DIR` / `GAME_EXE` in `config.bat`.
+- **Black screen or out of memory on 8–12 GB VRAM** — apply the Safe preset, keep frame generation off, and set a 32–48 GB pagefile (`pagefile_16gb_ram.ps1`).
+- **Windows Defender flags the archive or `.exe`** — unsigned open-source binaries often trigger ML heuristics. Verify hashes against [`SHA256SUMS.txt`](SHA256SUMS.txt) or use **Tools → Verify binaries**.
+- **Bug reports** — `collect_logs.bat` (or **Tools → Export diagnostics**) writes a sanitized report to `logs\` with usernames and the game path removed.
+
+More: [Running](docs/en/running.md) · [Performance](docs/en/performance.md) · [Changelog](docs/en/changelog.md) · [Troubleshooting](docs/en/faq-and-troubleshooting.md) · [Security and building](docs/en/security-and-build.md).
+
+## Verify and license
+
+```powershell
+Get-FileHash .\RIZZ_AMD.exe, .\rizz-amd.exe -Algorithm SHA256
+```
+
+Compare with [`SHA256SUMS.txt`](SHA256SUMS.txt), or press **Verify binaries** in the launcher.
 
 Distributed under [GPL-3.0-or-later](LICENSE). Third-party runtime DLLs may carry separate license terms.
-
-## FAQ and troubleshooting
-
-**The launcher does not open.** Install the .NET 8 Desktop Runtime, or launch via `RIZZ XEN.bat` (PowerShell UI fallback). Keep all extracted files together in the same folder.
-
-**The executable is not found.** Use Browse in the launcher to select your target executable, or set `GAME_DIR` and `GAME_EXE` in `config.bat`.
-
-**Windows Defender flags the ZIP or `.exe`.** Unsigned open-source archives frequently trigger ML false positives. Verify hashes against [`SHA256SUMS.txt`](SHA256SUMS.txt) or build from [`dev`](https://github.com/crossducking/RIZZ-AMD/tree/dev).
-
-**I run out of memory or see a black screen on 8–12 GB VRAM / 16 GB RAM.** Use `presets\4_Safe_Mode_8GB_12GB_VRAM.bat` (enables `VICTORY_FILE_PHYSICAL=1` and tighter VRAM budgets). On 16 GB RAM systems, a 32–48 GB SSD pagefile is recommended for the Wave 14 runtime (`pagefile_16gb_ram.ps1`).
-
-**Which GPUs are supported?** AMD Radeon RDNA2 or newer with DirectX 12 Ultimate mesh shader support. GPUs with less than 8 GB VRAM are not supported.
-
-**Where can I report a bug?** Run `collect_logs.bat` (automatically redacts local usernames and paths) and attach the report to a [GitHub Issue](https://github.com/crossducking/RIZZ-AMD/issues).

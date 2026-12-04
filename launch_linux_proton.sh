@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
-#  RIZZ-AMD — Linux (Proton / Wine / VKD3D-Proton) Direct Launcher
-#  Skips PowerShell/WinForms GUI and invokes RIZZ_XEN.exe directly.
+#  RIZZ AMD — Linux (Proton / Wine / VKD3D-Proton) Direct Launcher
+#  Skips PowerShell/WinForms GUI and invokes RIZZ_AMD.exe directly.
 #
 #  Quickstart (recommended: Proton Experimental / GE-Proton via umu-run):
 #    GAME_DIR="/path/to/unpacked" \
@@ -10,10 +10,10 @@
 #    ./launch_linux_proton.sh
 #
 #  Optional env overrides:
-#    XEN_PROFILE=safe|balanced|low_commit  (default: safe for 8 GB VRAM compatibility)
-#    XEN_FRAMEGEN=0|1                      (default: 0 for VKD3D stability)
+#    RIZZ_PROFILE=safe|balanced|low_commit  (default: safe for 8 GB VRAM compatibility)
+#    RIZZ_FRAMEGEN=0|1                      (default: 0 for VKD3D stability)
 #    RUNNER="umu-run" | "wine64" | "/path/to/proton run"
-#    XEN_USE_VKD3D_OVERRIDE=1|0            (default: 1 — prevents bundled Win10 D3D12Core.dll
+#    RIZZ_USE_VKD3D_OVERRIDE=1|0            (default: 1 — prevents bundled Win10 D3D12Core.dll
 #                                           from shadowing vkd3d-proton and causing 1 FPS / no 3D)
 # ============================================================================
 set -euo pipefail
@@ -24,9 +24,9 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-XEN_PROFILE="${XEN_PROFILE:-safe}"
-XEN_FRAMEGEN="${XEN_FRAMEGEN:-0}"
-XEN_USE_VKD3D_OVERRIDE="${XEN_USE_VKD3D_OVERRIDE:-1}"
+RIZZ_PROFILE="${RIZZ_PROFILE:-${XEN_PROFILE:-safe}}"
+RIZZ_FRAMEGEN="${RIZZ_FRAMEGEN:-${XEN_FRAMEGEN:-0}}"
+RIZZ_USE_VKD3D_OVERRIDE="${RIZZ_USE_VKD3D_OVERRIDE:-${XEN_USE_VKD3D_OVERRIDE:-1}}"
 
 if [[ -z "${RUNNER:-}" ]]; then
   if command -v umu-run >/dev/null 2>&1; then
@@ -41,7 +41,7 @@ fi
 if [[ -z "${GAME_DIR:-}" || -z "${GAME_EXE:-}" ]]; then
   echo "[!] Set GAME_DIR and GAME_EXE before running:"
   echo "    GAME_DIR=\"/path/to/folder\" GAME_EXE=\"/path/to/folder/your_executable.exe\" ./launch_linux_proton.sh"
-  echo "    (Optional: RUNNER=umu-run XEN_PROFILE=safe|balanced|low_commit XEN_FRAMEGEN=0|1)"
+  echo "    (Optional: RUNNER=umu-run RIZZ_PROFILE=safe|balanced|low_commit RIZZ_FRAMEGEN=0|1)"
   exit 1
 fi
 
@@ -50,7 +50,7 @@ mkdir -p "$ROOT/cache" "$ROOT/data" "$ROOT/logs"
 # Important on Linux/Proton/VKD3D-Proton:
 # Do NOT let the bundled Windows 10 Agility SDK (D3D12/D3D12Core.dll) shadow
 # vkd3d-proton's d3d12/d3d12core, which can result in 1 FPS / blank 3D view.
-if [[ "$XEN_USE_VKD3D_OVERRIDE" == "1" ]]; then
+if [[ "$RIZZ_USE_VKD3D_OVERRIDE" == "1" ]]; then
   if [[ -n "${WINEDLLOVERRIDES:-}" ]]; then
     export WINEDLLOVERRIDES="d3d12,d3d12core=n;${WINEDLLOVERRIDES}"
   else
@@ -72,7 +72,7 @@ export VICTORY_AMBIENT_AIR=1.5
 export VICTORY_AMBIENT_REFLECT=1.0
 export VICTORY_SCALAR_SPLITS=0
 
-export VICTORY_FIDELITYFX_FRAMEGEN="$XEN_FRAMEGEN"
+export VICTORY_FIDELITYFX_FRAMEGEN="$RIZZ_FRAMEGEN"
 export VICTORY_FRAMEGEN_AHEAD=1
 export VICTORY_FRAMEGEN_HUDLESS=1
 export VICTORY_ALLOW_TEARING=0
@@ -139,7 +139,7 @@ export VICTORY_STAGING_BAR=0
 export VICTORY_SEND_BAR=0
 export VICTORY_SKIP_PIPELINES=240cb516c1af0bc3
 
-if [[ "$XEN_PROFILE" == "safe" ]]; then
+if [[ "$RIZZ_PROFILE" == "safe" ]]; then
   # Verified 8 GB live-budget fit (PR #1 by nathanbzrr)
   export VICTORY_TEXTURE_KEEP_PERCENT=40
   export VICTORY_TEXTURE_ROOM_PERCENT=65
@@ -149,7 +149,7 @@ if [[ "$XEN_PROFILE" == "safe" ]]; then
   export VICTORY_CARD_BUFFERS_MIN_KB=128
   export VICTORY_CARD_BUFFERS_MB=768
   export VICTORY_CARD_ROOM_FOR_TARGETS_MB=2048
-elif [[ "$XEN_PROFILE" == "low_commit" ]]; then
+elif [[ "$RIZZ_PROFILE" == "low_commit" ]]; then
   export VICTORY_FILE_PHYSICAL=1
 fi
 
@@ -157,7 +157,7 @@ export VICTORY_KBM_PC=1
 export VICTORY_PANEL=1
 export VICTORY_PANEL_POS=top-right
 
-echo "Launching RIZZ-AMD (profile=$XEN_PROFILE, FG=$XEN_FRAMEGEN, runner=$RUNNER, log=$VICTORY_LOG_FILE)..."
+echo "Launching RIZZ AMD (profile=$RIZZ_PROFILE, FG=$RIZZ_FRAMEGEN, runner=$RUNNER, log=$VICTORY_LOG_FILE)..."
 cd "$ROOT"
 # shellcheck disable=SC2086
-exec $RUNNER "$ROOT/RIZZ_XEN.exe" run --console series-s "$GAME_EXE" --execute
+exec $RUNNER "$ROOT/RIZZ_AMD.exe" run --console series-s "$GAME_EXE" --execute

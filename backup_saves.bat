@@ -14,7 +14,7 @@ if not exist "%SRC%" (
 )
 
 echo ============================================================================
-echo  Save Backup Utility — RIZZ-AMD
+echo  Save Backup Utility - RIZZ AMD
 echo ============================================================================
 echo  [1] Backup %SRC% -^> %DST_LATEST% (+ timestamped copy)
 echo  [2] Restore %DST_LATEST% -^> %SRC%
