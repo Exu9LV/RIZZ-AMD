@@ -34,24 +34,20 @@ The package ships **two launchers in one executable**: a one-screen `rizz-amd.ex
 4. Pick a preset, adjust anything you like, then press **Launch**.
 5. Optional: press **Warm Shaders** once before your first run — the first launch otherwise compiles PSO shaders for 1–3 minutes.
 
-## FSR4 in this runtime
+## FSR upscaling
 
-The title's own Xbox FidelityFX DLL (`amd_fidelityfx_upscaler_xbox.dll`) only contains fixed-resolution Quality tables, so FSR4 fails with `received 960x540` or `maxUpscaleSize ... received 1280x720`. The launcher's **Upscaling** mode therefore sets the only combination that works:
+On RDNA2 the bundled SDK offers no FSR 4.1.2, so the runtime falls back to **FSR 3.1** (the log says so explicitly). The one-screen launcher exposes two upscaling presets:
 
-```
-RIZZ_CONSOLE=series-x
-VICTORY_OUTPUT=1920x1080
-VICTORY_FSR_PC=1
-VICTORY_FSR_4K=quality
-VICTORY_FFX_SCALE=0.6667
-VICTORY_FIDELITYFX_DIR=<package>\fidelityfx
-VICTORY_COMPILER_GUARD=1
-```
+| Preset | Console | Output | Render | `VICTORY_FFX_SCALE` |
+|---|---|---|---|---|
+| **720 → 1080** | Series S | 1920x1080 | 1280x720 | 0.6667 |
+| **1080 → 1440** | Series X | 2560x1440 | 1920x1080 | 0.75 |
 
-`VICTORY_FIDELITYFX_DIR` must point at the bundled DX12 FidelityFX DLLs; the Xbox variant in the game folder cannot do full-range upscaling. Without FSR the launcher runs native 1080p/720p and does not touch the upscaler.
+Series S cannot output 1440p, so picking the second preset switches the console to Series X automatically.
 
-If the AMD shader compiler itself fails, **AMD compiler DLL...** installs a chosen `amdxc64.dll` next to the launcher (it is loaded before the system copy) with a timestamped backup.
+`VICTORY_FIDELITYFX_DIR` must point at the bundled `fidelityfx` folder (DX12 FSR DLLs). The game's `amd_fidelityfx_upscaler_xbox.dll` only carries fixed FSR4 Quality tables and is what produced the `received 960x540` crashes.
 
+Frame generation is FSR 3.1.6, 2x, and needs upscaling enabled.
 ## The launcher
 
 ### One-screen launcher (default)
