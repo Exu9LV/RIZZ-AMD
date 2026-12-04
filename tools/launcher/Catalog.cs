@@ -156,7 +156,7 @@ namespace RizzAmd
             // ----------------------------------------------------------- amd / fsr
             Sel("RIZZ_CONSOLE", "uma", "Console model", "Series X unlocks 4K FSR and a larger memory budget; Series S stays tight.", "series-s",
                 new string[] { "series-s", "series-x" }, new string[] { "Series S (default)", "Series X" });
-            Tog("VICTORY_FSR_PC", "fsr", "FSR upscaler", "FidelityFX Super Resolution post pass (uses the bundled fidelityfx DLLs).", "1");
+            Tog("VICTORY_FSR_PC", "fsr", "FSR upscaler", "FidelityFX Super Resolution post pass. Off: FSR4 crashes the title on 960x540 frames (intro/cutscenes).", "0");
             Sel("VICTORY_UPSCALER", "fsr", "Upscaler", "6 = the title's own upscaler, 7 = FidelityFX. Auto = engine default.", "",
                 new string[] { "", "6", "7" }, new string[] { "Auto", "Title's own (6)", "FidelityFX (7)" });
             TxtAuto("VICTORY_FFX_SCALE", "fsr", "FidelityFX scale", "0.5 to 1.0; empty = engine default.");
@@ -342,7 +342,7 @@ namespace RizzAmd
             d["VICTORY_SUBMIT_FRAMES"] = "2";
             d["VICTORY_OUTPUT"] = "1920x1080";
             d["VICTORY_RENDER_SCALE"] = "1.0";
-            d["VICTORY_UPSCALER"] = "7";
+            d["VICTORY_UPSCALER"] = "6";
             d["VICTORY_TEXTURE_MAX"] = "2048";
             d["VICTORY_TEXTURE_LOOK_MS"] = "1000";
             d["VICTORY_KEEP_SHOWN"] = "3";
@@ -371,7 +371,7 @@ namespace RizzAmd
             d["VICTORY_INPLACE"] = "3";
             d["VICTORY_WINDOW_KB"] = "64";
             d["VICTORY_RENDER_SCALE"] = "0.6667";
-            d["VICTORY_UPSCALER"] = "7";
+            d["VICTORY_UPSCALER"] = "6";
             d["VICTORY_THIN_THREADS"] = "5";
             return d;
         }
