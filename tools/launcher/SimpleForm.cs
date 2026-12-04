@@ -231,8 +231,11 @@ namespace RizzAmd
                 _values["RIZZ_CONSOLE"] = "series-x";
                 _values["VICTORY_OUTPUT"] = "1920x1080";
                 _values["VICTORY_FSR_PC"] = "1";
+                _values["VICTORY_FSR_4K"] = "quality";
                 _values["VICTORY_UPSCALER"] = "7";
                 _values["VICTORY_FFX_SCALE"] = "0.6667";
+                _values["VICTORY_FIDELITYFX_DIR"] = Path.Combine(_root, "fidelityfx");
+                _values["VICTORY_COMPILER_GUARD"] = "1";
             }
             else
             {
