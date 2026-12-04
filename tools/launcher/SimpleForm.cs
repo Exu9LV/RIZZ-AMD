@@ -80,6 +80,7 @@ namespace RizzAmd
             _fsr.BackColor = Theme.Bg;
             _fsr.Location = new Point(170, 166);
             _fsr.Checked = ConfigStore.Get(_values, "VICTORY_FSR_PC") == "1";
+            _fsr.CheckedChanged += delegate { if (_fsr.Checked) ApplyFsrRequirements(); };
             Controls.Add(_fsr);
 
             AddLabel("FSR scale", 22, 200);
@@ -189,6 +190,18 @@ namespace RizzAmd
             SelectOutput(_console.SelectedIndex == 1 ? "3840x2160" : "1920x1080");
         }
 
+        /// <summary>
+        /// FSR4 ships fixed-resolution Quality tables only: render 1280x720 into 1920x1080.
+        /// Series X + 1920x1080 output + 0.6667 is the only combination that satisfies it.
+        /// </summary>
+        private void ApplyFsrRequirements()
+        {
+            _console.SelectedIndex = 1;
+            SelectOutput("1920x1080");
+            _fsrScale.SelectedIndex = 1;
+            SetStatus("FSR4 needs Series X + 1920x1080 + 0.6667; values were adjusted.", Theme.Warn);
+        }
+
         private void SetStatus(string text, Color color)
         {
             _status.Text = text;
@@ -214,9 +227,12 @@ namespace RizzAmd
 
             if (_fsr.Checked)
             {
+                // FSR4's shipped Quality tables are fixed: 1280x720 render into 1920x1080.
+                _values["RIZZ_CONSOLE"] = "series-x";
+                _values["VICTORY_OUTPUT"] = "1920x1080";
                 _values["VICTORY_FSR_PC"] = "1";
                 _values["VICTORY_UPSCALER"] = "7";
-                _values["VICTORY_FFX_SCALE"] = FsrScaleValue();
+                _values["VICTORY_FFX_SCALE"] = "0.6667";
             }
             else
             {
