@@ -106,7 +106,7 @@ namespace RizzAmd
             Tog("VICTORY_SKIP_INTRO", "game", "Skip intro videos", "Fast-forwards Bink boot clips; in-game videos play normally.", "0");
             Tog("VICTORY_KBM_PC", "game", "PC keyboard & mouse", "Enables PC input bindings instead of a console pad.", "1");
             Num("RIZZ_WARM_JOBS", "game", "Shader warm-up jobs", "Parallel workers used by Warm Shaders and --warm.", "6", 1, 16, 1, "jobs");
-            Sel("RIZZ_WARM_MODE", "game", "Warm-up scope", "Used = pipelines already in the cache, All = every known pipeline.", "used",
+            Sel("RIZZ_WARM_MODE", "game", "Warm-up scope", "Used = earlier runs (fast). All = every known pipeline (can take hours).", "used",
                 new string[] { "used", "all" }, new string[] { "Used pipelines", "All pipelines" });
 
             // ------------------------------------------------------------- display
