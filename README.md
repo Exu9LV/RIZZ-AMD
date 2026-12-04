@@ -6,7 +6,6 @@ The package ships **two launchers in one executable**: a one-screen `rizz-amd.ex
 
 ![RIZZ AMD one-screen launcher](docs/screenshots/launcher-simple.png)
 
-![RIZZ AMD classic launcher (--classic)](docs/screenshots/launcher.png)
 
 ## What is in the box
 
@@ -70,31 +69,7 @@ Starting `rizz-amd.exe` with no arguments opens this window. It contains only wh
 
 ### Classic launcher (`--classic`)
 
-Run `rizz-amd.exe --classic` for the full interface. Every setting the runtime reads is available there and persisted to disk. The screenshots below show this classic interface.
-
-- **My PC** — detects your CPU, GPU, VRAM, RAM, pagefile and Windows build, then **Auto configuration** picks the profile, worker counts and budgets for this exact machine.
-- **Game & Launch** — target executable, extra command-line arguments, an engine binary override (`RIZZ_RUNTIME`) for newer fork runtimes, intro skip, optional status overlay (live FG/FPS strip while playing), shader warm-up jobs.
-- **Controls** — the keyboard-as-gamepad map, mouse sensitivity and Y inversion, and the runtime hotkeys.
-- **Display & Frame Gen** — FSR 3.1.6 frame generation, EMA smoothing, look-ahead, submitted frames, HUD-less capture, tearing / VSync, frame-interval cap, output resolution, render scale, FPS HUD and its corner.
-- **AMD & FSR** — FidelityFX upscaler, upscaler mode (the title's own vs FidelityFX), FidelityFX and render scale, FSR 4K mode, output resolution, RDNA shader paths, GPU adapter match and the D3D12 debug layer.
-- **Unified Memory** — the Xbox memory map next to your VRAM/RAM/pagefile, a fit verdict, and one-click console profiles (console model, matching budget preset, in-place title memory, copy-window size) plus the zero-copy UMA and renderer-port switches, the 16 GB / 720p / memory-saver plans and the pagefile helper.
-- **Rendering Quality** — ambient light terms (scene, air, reflections, shade, ray-traced, settle), scalar splits, texture streaming timings, texture fill and texture budgets.
-- **Shaders & Pipelines** — skip hash, pipeline library cache, save interval, worker threads and every wait cap.
-- **Memory & VRAM** — residency, segment tightness, staging / window / scratch budgets, idle trims, lists and pools.
-- **Threads & CPU** — worker pool sizes, lane/core binding, affinity virtualisation, spinning, join parts, write-combine memory.
-- **Upload & Relay** — card steps, relay levels, descriptor ports, indirect batching, file-backed uploads and BAR staging.
-- **Advanced** — raw `custom_env.bat` lines, config file shortcuts, reload from disk.
-- **Tools** — warm shaders, verify binaries against `SHA256SUMS.txt`, export a sanitized diagnostics report, back up saves, **export/import the save as a ZIP**, configure a 16–32 GB pagefile, open logs or the README.
-
-The sidebar also shows a live hardware preflight (GPU, VRAM, RAM) and warns you when the detected card falls outside the supported range.
-
-![My PC page with auto configuration](docs/screenshots/launcher-system.png)
-
-![Display and frame generation page](docs/screenshots/launcher-display.png)
-
-![AMD and FSR page](docs/screenshots/launcher-amd.png)
-
-Console model (`Series S` / `Series X`) is selectable and is passed to the runtime as `--console`; FSR 4K additionally needs Series X and a 3840×2160 output mode. Vulkan is not a Windows path for this runtime — it renders through Direct3D 12; on Linux the same binary runs through Proton/VKD3D.
+Run `rizz-amd.exe --classic` for the older multi-page interface: every runtime option, presets, diagnostics and tools. The one-screen window above is what starts by default.
 
 ### Xbox unified memory on a PC
 
@@ -106,7 +81,6 @@ A console shares one pool between CPU and GPU. A PC does not: the title's memory
 - on an AMD APU the memory really is unified, and these paths matter most; on a discrete card Resizable BAR helps the same way;
 - a fixed 32–48 GB SSD pagefile is part of the recipe — a console has no commit limit to hit.
 
-![Unified Memory page](docs/screenshots/launcher-memory.png)
 
 ## Presets
 

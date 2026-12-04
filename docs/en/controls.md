@@ -1,7 +1,5 @@
 # Controls
 
-![Controls page](../screenshots/launcher-controls.png)
-
 The title only understands an Xbox controller. RIZZ AMD either passes a real XInput pad through, or translates the keyboard into the pad the title expects.
 
 ## At a glance
