@@ -458,6 +458,7 @@ namespace RizzAmd
             _values["VICTORY_INPLACE"] = "3";
             _values["VICTORY_WINDOW_KB"] = "64";
             _values["VICTORY_TEXTURE_FILL"] = "1";
+            _values["VICTORY_CARD_CPU_HEAP"] = "1";
             _values["RIZZ_FRAMEGEN"] = "0";
             _values["RIZZ_PROFILE"] = "custom";
             RebuildPage();
@@ -592,6 +593,7 @@ namespace RizzAmd
             _values["VICTORY_TEXTURE_STORE"] = "0";
             _values["VICTORY_MAP_LEAN"] = "1";
             _values["VICTORY_TEXTURE_FILL"] = "1";
+            _values["VICTORY_CARD_CPU_HEAP"] = "1";
             _values["RIZZ_FRAMEGEN"] = "0";
             _values["RIZZ_PROFILE"] = "custom";
             RebuildPage();
@@ -816,6 +818,7 @@ namespace RizzAmd
             rows.Add(RowOf("VICTORY_SEND_SPARE_MB"));
             rows.Add(RowOf("VICTORY_CARD_BUFFERS_MIN_KB"));
             rows.Add(RowOf("VICTORY_CARD_BUFFERS_MB"));
+            rows.Add(RowOf("VICTORY_CARD_CPU_HEAP"));
             rows.Add(RowOf("VICTORY_CARD_ROOM_FOR_TARGETS_MB"));
             AddCard("Hard budgets (auto by default)", rows);
         }

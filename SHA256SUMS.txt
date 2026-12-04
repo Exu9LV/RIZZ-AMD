@@ -3,7 +3,7 @@
 # Or on Linux/macOS:    sha256sum -c SHA256SUMS.txt
 # The launcher can also do this: Tools -> Verify binaries
 
-50520d3b84da6dd3496888c60a152a1bcf43379de81c06ed29cfe7909ac9922e  rizz-amd.exe
+386b02cca01de4e4b7f1e88cb8cde098d742fcdebd7a13a80ad8c42da33acc47  rizz-amd.exe
 e50ca0b078352ccc803b4dd4dbb19b7d14ecf54a22b18ef427952c02a40fe80f  RIZZ_AMD.exe
 70a6d47d335b4a15180544c01a35b84474522a369dc582d85fe057313a3aeaa0  D3D12/D3D12Core.dll
 e6843252f58b0341a0d80f6a20bc0d840643ee95bc48c22cac08745344577bb6  fidelityfx/amd_fidelityfx_framegeneration_dx12.dll

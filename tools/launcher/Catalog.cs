@@ -234,6 +234,7 @@ namespace RizzAmd
             Auto("VICTORY_SEND_SPARE_MB", "memory", "Send spare", "Spare VRAM reserved for submit/relay. Empty = engine default.");
             Auto("VICTORY_CARD_BUFFERS_MIN_KB", "memory", "Card buffers minimum", "Smallest card-buffer allocation. Empty = engine default.");
             Auto("VICTORY_CARD_BUFFERS_MB", "memory", "Card buffers MB", "Total budget for card buffers. Empty = engine default.");
+            Tri("VICTORY_CARD_CPU_HEAP", "memory", "Card CPU heap", "Keeps title buffers in a CPU heap the card reads (VIctory-Hydra Level 1 switch).");
             Auto("VICTORY_CARD_ROOM_FOR_TARGETS_MB", "memory", "Card room for targets", "Room reserved for render targets. Empty = engine default.");
 
             // ----------------------------------------------------------------- cpu
