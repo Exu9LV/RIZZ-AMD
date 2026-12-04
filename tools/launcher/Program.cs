@@ -76,6 +76,16 @@ namespace RizzAmd
                     startPage = args.Length > 2 ? args[2] : "game";
                 }
 
+                bool useClassic = shot != null || (args.Length > 0 && args[0] == "--classic");
+                if (!useClassic)
+                {
+                    using (SimpleForm simple = new SimpleForm())
+                    {
+                        Application.Run(simple);
+                    }
+                    return;
+                }
+
                 using (MainForm form = new MainForm(startPage))
                 {
                     if (shotPreset != null) form.ApplyPresetByKey(shotPreset);

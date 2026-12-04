@@ -1,0 +1,227 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Windows.Forms;
+
+namespace RizzAmd
+{
+    /// <summary>
+    /// Minimal launcher: console model, output size, FSR and frame generation, nothing else.
+    /// It writes the same config files the batch file reads and starts the game.
+    /// </summary>
+    internal sealed class SimpleForm : Form
+    {
+        private readonly string _root;
+        private readonly Dictionary<string, string> _values;
+        private readonly string _gameExe;
+
+        private readonly ComboBox _console;
+        private readonly ComboBox _output;
+        private readonly CheckBox _fsr;
+        private readonly CheckBox _fg;
+        private readonly Label _status;
+
+        public SimpleForm()
+        {
+            _root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            _values = Catalog.Defaults();
+            string gameExe, customEnv;
+            bool consoleExplicit;
+            ConfigStore.Load(_root, _values, out gameExe, out customEnv, out consoleExplicit);
+            _gameExe = gameExe;
+
+            Text = "RIZZ AMD";
+            ClientSize = new Size(560, 340);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            StartPosition = FormStartPosition.CenterScreen;
+            BackColor = Theme.Bg;
+            ForeColor = Theme.Text;
+            Font = Theme.Body;
+
+            Label title = new Label();
+            title.Text = "RIZZ AMD";
+            title.Font = Theme.H2;
+            title.ForeColor = Theme.Text;
+            title.BackColor = Theme.Bg;
+            title.AutoSize = true;
+            title.Location = new Point(22, 16);
+            Controls.Add(title);
+
+            Label sub = new Label();
+            sub.Text = "Pick the console profile and press Launch.";
+            sub.Font = Theme.Small;
+            sub.ForeColor = Theme.Muted;
+            sub.BackColor = Theme.Bg;
+            sub.AutoSize = true;
+            sub.Location = new Point(24, 50);
+            Controls.Add(sub);
+
+            AddLabel("Console", 22, 92);
+            _console = AddCombo(160, 88, new string[] { "Series S (Lockhart)", "Series X (Anaconda)" });
+            _console.SelectedIndex = ConfigStore.Get(_values, "RIZZ_CONSOLE") == "series-x" ? 1 : 0;
+            _console.SelectedIndexChanged += delegate { ApplyConsoleDefaults(); };
+
+            AddLabel("Output resolution", 22, 132);
+            _output = AddCombo(160, 128, new string[] { "1280x720", "1920x1080", "2560x1440", "3840x2160" });
+            SelectOutput(ConfigStore.Get(_values, "VICTORY_OUTPUT"));
+
+            AddLabel("Upscaling", 22, 172);
+            _fsr = new CheckBox();
+            _fsr.Text = "FidelityFX (FSR) - may crash this runtime";
+            _fsr.AutoSize = true;
+            _fsr.ForeColor = Theme.Muted;
+            _fsr.BackColor = Theme.Bg;
+            _fsr.Location = new Point(160, 170);
+            _fsr.Checked = ConfigStore.Get(_values, "VICTORY_FSR_PC") == "1";
+            Controls.Add(_fsr);
+
+            AddLabel("Frame generation", 22, 202);
+            _fg = new CheckBox();
+            _fg.Text = "FSR frame generation 2x (requires upscaling)";
+            _fg.AutoSize = true;
+            _fg.ForeColor = Theme.Muted;
+            _fg.BackColor = Theme.Bg;
+            _fg.Location = new Point(160, 200);
+            _fg.Checked = ConfigStore.Get(_values, "RIZZ_FRAMEGEN") == "1";
+            Controls.Add(_fg);
+
+            _status = new Label();
+            _status.Text = "";
+            _status.ForeColor = Theme.Dim;
+            _status.BackColor = Theme.Bg;
+            _status.AutoSize = false;
+            _status.Location = new Point(22, 268);
+            _status.Size = new Size(516, 20);
+            Controls.Add(_status);
+
+            Button save = MakeButton("Save", 240, 296, 96);
+            save.Click += delegate { SaveSettings(); SetStatus("Saved.", Theme.Success); };
+            Controls.Add(save);
+
+            Button launch = MakeButton("Launch", 346, 296, 192);
+            launch.BackColor = Theme.Accent;
+            launch.ForeColor = Color.White;
+            launch.Click += delegate { Launch(); };
+            Controls.Add(launch);
+
+            SetStatus(_gameExe.Length > 0 ? "Game: " + _gameExe : "Game path is not set - use Game & Launch in the classic launcher.", _gameExe.Length > 0 ? Theme.Dim : Theme.Warn);
+        }
+
+        private void AddLabel(string text, int x, int y)
+        {
+            Label label = new Label();
+            label.Text = text;
+            label.ForeColor = Theme.Text;
+            label.BackColor = Theme.Bg;
+            label.AutoSize = true;
+            label.Location = new Point(x, y);
+            Controls.Add(label);
+        }
+
+        private ComboBox AddCombo(int x, int y, string[] items)
+        {
+            ComboBox box = new ComboBox();
+            box.DropDownStyle = ComboBoxStyle.DropDownList;
+            box.FlatStyle = FlatStyle.Flat;
+            box.BackColor = Theme.Field;
+            box.ForeColor = Theme.Text;
+            box.Items.AddRange(items);
+            box.Location = new Point(x, y);
+            box.Width = 220;
+            Controls.Add(box);
+            return box;
+        }
+
+        private Button MakeButton(string text, int x, int y, int width)
+        {
+            Button button = new Button();
+            button.Text = text;
+            button.FlatStyle = FlatStyle.Flat;
+            button.FlatAppearance.BorderColor = Theme.Field;
+            button.BackColor = Theme.Card;
+            button.ForeColor = Theme.Text;
+            button.Location = new Point(x, y);
+            button.Size = new Size(width, 34);
+            return button;
+        }
+
+        private void SelectOutput(string mode)
+        {
+            int index = 1;
+            if (mode == "1280x720") index = 0;
+            else if (mode == "2560x1440") index = 2;
+            else if (mode == "3840x2160") index = 3;
+            _output.SelectedIndex = index;
+        }
+
+        private void ApplyConsoleDefaults()
+        {
+            if (_console.SelectedIndex == 1) SelectOutput("3840x2160");
+            else SelectOutput("1920x1080");
+        }
+
+        private void SetStatus(string text, Color color)
+        {
+            _status.Text = text;
+            _status.ForeColor = color;
+        }
+
+        private void SaveSettings()
+        {
+            _values["RIZZ_CONSOLE"] = _console.SelectedIndex == 1 ? "series-x" : "series-s";
+            _values["VICTORY_OUTPUT"] = Convert.ToString(_output.SelectedItem);
+            _values["VICTORY_SKIP_INTRO"] = "0";
+            _values["VICTORY_FRAMEGEN_AHEAD"] = _fg.Checked ? "0" : "1";
+            _values["VICTORY_SUBMIT_FRAMES"] = _fg.Checked ? "1" : "2";
+            _values["RIZZ_FRAMEGEN"] = _fg.Checked ? "1" : "0";
+
+            if (_fsr.Checked)
+            {
+                _values["VICTORY_FSR_PC"] = "1";
+                _values["VICTORY_UPSCALER"] = "7";
+                _values["VICTORY_FFX_SCALE"] = "0.6667";
+            }
+            else
+            {
+                _values["VICTORY_FSR_PC"] = "0";
+                _values["VICTORY_UPSCALER"] = "";
+                _values["VICTORY_FFX_SCALE"] = "";
+            }
+
+            ConfigStore.SaveGame(_root, _gameExe);
+            ConfigStore.SaveSettings(_root, _values);
+        }
+
+        private void Launch()
+        {
+            if (_gameExe.Trim().Length == 0 || !File.Exists(_gameExe))
+            {
+                SetStatus("Game path is not set. Open the classic launcher (--classic) and pick it.", Theme.Danger);
+                return;
+            }
+            SaveSettings();
+            try
+            {
+                string bat = Path.Combine(_root, "rizz-amd.bat");
+                ProcessStartInfo psi = new ProcessStartInfo("cmd.exe",
+                    "/c \"\"" + bat + "\" --no-gui --no-pause --no-wait\"");
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                psi.WorkingDirectory = _root;
+                Process.Start(psi);
+                SetStatus("Launching " + Path.GetFileName(_gameExe) + " ...", Theme.Success);
+                Timer timer = new Timer();
+                timer.Interval = 900;
+                timer.Tick += delegate { timer.Stop(); timer.Dispose(); Close(); };
+                timer.Start();
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Launch failed: " + ex.Message, Theme.Danger);
+            }
+        }
+    }
+}
