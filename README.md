@@ -41,6 +41,7 @@ Every setting the runtime reads is available in the UI and persisted to disk, so
 - **Game & Launch** — target executable, extra command-line arguments, intro skip, PC input, shader warm-up jobs.
 - **Display & Frame Gen** — FSR 3.1.6 frame generation, EMA smoothing, look-ahead, submitted frames, HUD-less capture, tearing / VSync, frame-interval cap, FPS HUD and its corner.
 - **AMD & FSR** — FidelityFX upscaler, upscaler mode (the title's own vs FidelityFX), FidelityFX and render scale, FSR 4K mode, output resolution, RDNA shader paths, GPU adapter match and the D3D12 debug layer.
+- **Unified Memory** — the Xbox memory map next to your VRAM/RAM/pagefile, a fit verdict, and one-click console profiles (console model, matching budget preset, in-place title memory, copy-window size) plus the zero-copy UMA and renderer-port switches.
 - **Rendering Quality** — ambient light multipliers, scalar splits, texture streaming timings and texture budgets.
 - **Shaders & Pipelines** — skip hash, pipeline library cache, save interval, worker threads and every wait cap.
 - **Memory & VRAM** — residency, segment tightness, staging / window / scratch budgets, idle trims, lists and pools.
@@ -58,6 +59,18 @@ The sidebar also shows a live hardware preflight (GPU, VRAM, RAM) and warns you 
 ![AMD and FSR page](docs/screenshots/launcher-amd.png)
 
 Console model (`Series S` / `Series X`) is selectable and is passed to the runtime as `--console`; FSR 4K additionally needs Series X and a 3840×2160 output mode. Vulkan is not a Windows path for this runtime — it renders through Direct3D 12; on Linux the same binary runs through Proton/VKD3D.
+
+### Xbox unified memory on a PC
+
+A console shares one pool between CPU and GPU. A PC does not: the title's memory lives in system RAM and the card reads it over PCIe, so a compatibility layer has to keep copies and refresh them. RIZZ AMD narrows the gap rather than pretending it does not exist:
+
+- the title sees a real console memory model (`--console series-x` = 16 GB, 10 GB fast + 3.5 GB slow + 2.5 GB system; `--console series-s` = 10 GB, 8 GB + 2 GB);
+- **Unified Memory** compares that pool with your VRAM, RAM and pagefile and applies the budget preset that actually fits, with a warning when the console pool is larger than your card;
+- the zero-copy paths (`VICTORY_INPLACE`, `VICTORY_STAGE3_UMA_SECTION`, `VICTORY_PORT_CONSTANTS`) keep title memory in place instead of copying it, and `VICTORY_WINDOW_KB` controls how finely changes are tracked;
+- on an AMD APU the memory really is unified, and these paths matter most; on a discrete card Resizable BAR helps the same way;
+- a fixed 32–48 GB SSD pagefile is part of the recipe — a console has no commit limit to hit.
+
+![Unified Memory page](docs/screenshots/launcher-memory.png)
 
 ## Presets
 

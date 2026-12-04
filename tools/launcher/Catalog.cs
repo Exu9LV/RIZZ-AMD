@@ -54,6 +54,7 @@ namespace RizzAmd
             new PageDef("game",     "Game & Launch",        "Pick the target executable and how the runtime starts."),
             new PageDef("display",  "Display & Frame Gen",  "Frame generation, pacing, sync and on-screen overlays."),
             new PageDef("fsr",      "AMD & FSR",            "FidelityFX upscaling, FSR 4K and RDNA shader paths."),
+            new PageDef("uma",      "Unified Memory",       "Xbox memory model, zero-copy paths and pagefile fit."),
             new PageDef("quality",  "Rendering Quality",    "Ambient light, texture streaming and scalar behaviour."),
             new PageDef("pipeline", "Shaders & Pipelines",  "PSO caches, shader warm-up and worker budgets."),
             new PageDef("memory",   "Memory & VRAM",        "Residency, staging budgets, idle trims and pools."),
@@ -142,7 +143,7 @@ namespace RizzAmd
                 new string[] { "Top right", "Top left", "Bottom right", "Bottom left" });
 
             // ----------------------------------------------------------- amd / fsr
-            Sel("RIZZ_CONSOLE", "fsr", "Console model", "Series X unlocks 4K FSR and a larger memory budget; Series S stays tight.", "series-s",
+            Sel("RIZZ_CONSOLE", "uma", "Console model", "Series X unlocks 4K FSR and a larger memory budget; Series S stays tight.", "series-s",
                 new string[] { "series-s", "series-x" }, new string[] { "Series S (default)", "Series X" });
             Tog("VICTORY_FSR_PC", "fsr", "FSR upscaler", "FidelityFX Super Resolution post pass (uses the bundled fidelityfx DLLs).", "1");
             Sel("VICTORY_UPSCALER", "fsr", "Upscaler", "6 = the title's own upscaler, 7 = FidelityFX. Auto = engine default.", "",
@@ -160,6 +161,14 @@ namespace RizzAmd
             Tri("VICTORY_GROUP_SYNC", "fsr", "Group sync", "Group-wide synchronisation in translated shaders.");
             TxtAuto("VICTORY_D3D12_ADAPTER", "fsr", "GPU adapter match", "Name substring, e.g. RX 6700 XT. Empty = default adapter.");
             Tri("VICTORY_D3D12_DEBUG", "fsr", "D3D12 debug layer", "Validation layer for diagnostics; very slow.");
+            // ------------------------------------------------------------- unified memory
+            TxtAuto("VICTORY_INPLACE", "uma", "In-place title memory", "0 = off, 3 = read title memory in place wherever possible. Empty = engine default.");
+            TxtAuto("VICTORY_INPLACE_MB", "uma", "In-place budget", "Cap for in-place buffers in MB; empty = engine default.");
+            Tri("VICTORY_STAGE3_UMA_SECTION", "uma", "Zero-copy UMA sections", "Place title sections in GPU-visible memory with no copies (UMA / ReBAR).");
+            TxtAuto("VICTORY_STAGE3_UMA_MAX_KB", "uma", "UMA section limit", "Largest section placed zero-copy, in KiB; empty = engine default.");
+            TxtAuto("VICTORY_WINDOW_KB", "uma", "Copy window", "Copy windows over title memory in KiB; 64 copies finer, less is moved.");
+            Tri("VICTORY_PORT_CONSTANTS", "uma", "Port 1 in-place buffers", "Keep title graphics memory in place; nothing is sent up or fetched back.");
+            TxtAuto("VICTORY_TEXTURE_BUDGET_MB", "uma", "Texture copy budget", "Cap for texture copies in MB; empty = engine default.");
             // ------------------------------------------------------------- quality
             Txt("VICTORY_AMBIENT", "quality", "Ambient light", "Scene ambient multiplier (float).", "0.75");
             Txt("VICTORY_AMBIENT_AIR", "quality", "Ambient light: air", "Aerial / sky ambient multiplier (float).", "1.5");
@@ -280,6 +289,7 @@ namespace RizzAmd
         {
             Dictionary<string, string> d = Defaults();
             d["RIZZ_PROFILE"] = fg ? "main-fg" : "main-native";
+            d["RIZZ_CONSOLE"] = "series-x";
             d["RIZZ_FRAMEGEN"] = fg ? "1" : "0";
             d["VICTORY_FIDELITYFX_FRAMEGEN"] = fg ? "1" : "0";
             d["VICTORY_FRAMEGEN_AHEAD"] = fg ? "0" : "1";
@@ -305,6 +315,7 @@ namespace RizzAmd
         {
             Dictionary<string, string> d = Defaults();
             d["RIZZ_PROFILE"] = "safe";
+            d["RIZZ_CONSOLE"] = "series-s";
             d["RIZZ_FRAMEGEN"] = "0";
             d["VICTORY_FIDELITYFX_FRAMEGEN"] = "0";
             d["VICTORY_FRAMEGEN_AHEAD"] = "1";
@@ -347,7 +358,10 @@ namespace RizzAmd
         private static readonly string[] TuningKeys =
         {
             "RIZZ_EXTRA_ARGS", "RIZZ_WARM_JOBS", "RIZZ_WARM_MODE",
-            "VICTORY_THIN_THREADS", "VICTORY_LAND_THREADS"
+            "VICTORY_THIN_THREADS", "VICTORY_LAND_THREADS",
+            "VICTORY_INPLACE", "VICTORY_INPLACE_MB", "VICTORY_STAGE3_UMA_SECTION",
+            "VICTORY_STAGE3_UMA_MAX_KB", "VICTORY_WINDOW_KB", "VICTORY_PORT_CONSTANTS",
+            "VICTORY_TEXTURE_BUDGET_MB"
         };
 
         private static bool IsTuningKey(string key)

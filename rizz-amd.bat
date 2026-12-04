@@ -284,6 +284,7 @@ exit /b 0
 
 :set_main
 set "RIZZ_PROFILE=main-native"
+set "RIZZ_CONSOLE=series-x"
 set "VICTORY_FRAMEGEN_AHEAD=1"
 set "VICTORY_SUBMIT_FRAMES=2"
 set "VICTORY_ALLOW_TEARING=1"
@@ -313,6 +314,7 @@ exit /b 0
 
 :set_safe
 set "RIZZ_PROFILE=safe"
+set "RIZZ_CONSOLE=series-s"
 set "VICTORY_ALLOW_TEARING=0"
 set "VICTORY_VSYNC=1"
 set "VICTORY_SUBMIT_FRAMES=1"

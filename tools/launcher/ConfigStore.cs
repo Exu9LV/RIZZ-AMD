@@ -24,10 +24,11 @@ namespace RizzAmd
             return "";
         }
 
-        public static void Load(string root, Dictionary<string, string> values, out string gameExe, out string customEnv)
+        public static void Load(string root, Dictionary<string, string> values, out string gameExe, out string customEnv, out bool consoleExplicit)
         {
             gameExe = "";
             customEnv = "";
+            consoleExplicit = false;
 
             string game = Path.Combine(root, GameFile);
             string gameDir = "";
@@ -56,7 +57,10 @@ namespace RizzAmd
                     string k = m.Groups[1].Value;
                     Option o = Catalog.Find(k);
                     if (o != null || k.StartsWith("RIZZ_", StringComparison.OrdinalIgnoreCase))
+                    {
                         values[k] = m.Groups[2].Value;
+                        if (string.Equals(k, "RIZZ_CONSOLE", StringComparison.OrdinalIgnoreCase)) consoleExplicit = true;
+                    }
                 }
             }
 

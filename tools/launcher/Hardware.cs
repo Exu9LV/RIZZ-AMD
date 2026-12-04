@@ -17,11 +17,13 @@ namespace RizzAmd
         public double VramGb;
         public double RamGb;
         public double FreeVirtualGb;
+        public int PagefileMaxMb;
         public int PhysicalCores;
         public int LogicalCores = Environment.ProcessorCount;
         public string Warning = "";
         public Color WarningColor = Theme.Success;
         public bool IsAmd;
+        public bool IsIntegrated;
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
         private class MEMORYSTATUSEX
@@ -121,7 +123,9 @@ namespace RizzAmd
             if (h.PhysicalCores <= 0) h.PhysicalCores = Math.Max(1, h.LogicalCores / 2);
 
             h.OsName = DetectOs();
-            h.Pagefile = DetectPagefile();
+            h.Pagefile = DetectPagefile(h);
+            h.IsIntegrated = h.IsAmd && h.VramGb > 0 && h.VramGb < 4.5 &&
+                             !Regex.IsMatch(h.GpuName, @"RX\s|Radeon Pro|R9\s|R7\s");
 
             bool veryLow = h.VramGb > 0 && h.VramGb < 5.5;
             bool six = h.VramGb >= 5.5 && h.VramGb <= 6.5;
@@ -211,7 +215,7 @@ namespace RizzAmd
             catch { return "Windows"; }
         }
 
-        private static string DetectPagefile()
+        private static string DetectPagefile(Hardware h)
         {
             try
             {
@@ -226,6 +230,8 @@ namespace RizzAmd
                     if (parts.Length >= 3)
                     {
                         string drive = parts[0].Length >= 2 ? parts[0].Substring(0, 2) : parts[0];
+                        int max;
+                        if (int.TryParse(parts[2], out max)) h.PagefileMaxMb = max;
                         return drive + " " + parts[1] + "\u2013" + parts[2] + " MB";
                     }
                     return entry;

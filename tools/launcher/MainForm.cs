@@ -26,6 +26,7 @@ namespace RizzAmd
 
         private static readonly string[] DecimalKeys = { "VICTORY_AMBIENT", "VICTORY_AMBIENT_AIR", "VICTORY_AMBIENT_REFLECT", "VICTORY_FFX_SCALE", "VICTORY_RENDER_SCALE" };
         private static readonly string[] NonPresetKeys = { "RIZZ_EXTRA_ARGS", "RIZZ_WARM_JOBS", "RIZZ_WARM_MODE" };
+        private static readonly string[] NumericAutoKeys = { "VICTORY_INPLACE", "VICTORY_INPLACE_MB", "VICTORY_STAGE3_UMA_MAX_KB", "VICTORY_WINDOW_KB", "VICTORY_TEXTURE_BUDGET_MB" };
 
         private readonly string _root;
         private readonly Dictionary<string, string> _values;
@@ -68,12 +69,14 @@ namespace RizzAmd
 
             string gameExe;
             string customEnv;
-            ConfigStore.Load(_root, _values, out gameExe, out customEnv);
+            bool consoleExplicit;
+            ConfigStore.Load(_root, _values, out gameExe, out customEnv, out consoleExplicit);
             _gameExe = gameExe;
             _customEnv = customEnv;
 
             bool firstRun = !File.Exists(Path.Combine(_root, ConfigStore.SettingsFile));
             BuildChrome();
+            if (!consoleExplicit) _values["RIZZ_CONSOLE"] = MemoryPlan.RecommendedConsole(_hw);
             string page = startPage;
             if (page == null || page.Length == 0) page = firstRun ? "system" : "game";
             Navigate(page);
@@ -321,6 +324,7 @@ namespace RizzAmd
             else if (_pageId == "game") BuildGamePage();
             else if (_pageId == "display") BuildDisplayPage();
             else if (_pageId == "fsr") BuildFsrPage();
+            else if (_pageId == "uma") BuildUmaPage();
             else if (_pageId == "quality") BuildQualityPage();
             else if (_pageId == "pipeline") BuildPipelinePage();
             else if (_pageId == "memory") BuildMemoryPage();
@@ -507,6 +511,72 @@ namespace RizzAmd
                 "This runtime renders through Direct3D 12 and has no Vulkan backend on Windows, so a Vulkan switch would do nothing. " +
                 "On Linux the same binary runs through Proton/VKD3D - see launch_linux_proton.sh, which also applies the VKD3D DLL overrides.\r\n\r\n" +
                 "FSR 4K additionally needs console model Series X and a 3840x2160 output mode.");
+        }
+        private void BuildUmaPage()
+        {
+            MemoryPlan plan = MemoryPlan.ForConsole(Val("RIZZ_CONSOLE"), _hw, _values);
+            string recommended = MemoryPlan.RecommendedConsole(_hw) == "series-x" ? "Xbox Series X" : "Xbox Series S";
+
+            List<RzButton> actions = new List<RzButton>();
+            if (plan.ConsoleKey != MemoryPlan.RecommendedConsole(_hw))
+            {
+                RzButton useRecommended = new RzButton("Use recommended (" + recommended + ")", BtnStyle.Accent, 250, 38);
+                useRecommended.Click += delegate
+                {
+                    _values["RIZZ_CONSOLE"] = MemoryPlan.RecommendedConsole(_hw);
+                    ApplyMemoryPlan();
+                };
+                actions.Add(useRecommended);
+                RzButton applySelected = new RzButton("Apply selected", BtnStyle.Ghost, 150, 38);
+                applySelected.Click += delegate { ApplyMemoryPlan(); };
+                actions.Add(applySelected);
+            }
+            else
+            {
+                RzButton apply = new RzButton("Apply console profile", BtnStyle.Accent, 210, 38);
+                apply.Click += delegate { ApplyMemoryPlan(); };
+                actions.Add(apply);
+            }
+            RzButton pagefile = new RzButton("Pagefile helper", BtnStyle.Ghost, 160, 38);
+            pagefile.Click += delegate { PagefileHelper(); };
+            actions.Add(pagefile);
+            AddTextCard("Fit for this PC",
+                "Recommended: " + recommended + "  \u00b7  selected: " + plan.ConsoleTitle + "\r\n" + plan.Body(), Theme.Text,
+                actions.ToArray(), 0);
+
+            List<Row> rows = new List<Row>();
+            rows.Add(RowOf("RIZZ_CONSOLE"));
+            AddCard("Console target", rows);
+
+            rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_INPLACE"));
+            rows.Add(RowOf("VICTORY_INPLACE_MB"));
+            rows.Add(RowOf("VICTORY_STAGE3_UMA_SECTION"));
+            rows.Add(RowOf("VICTORY_STAGE3_UMA_MAX_KB"));
+            rows.Add(RowOf("VICTORY_WINDOW_KB"));
+            rows.Add(RowOf("VICTORY_PORT_CONSTANTS"));
+            rows.Add(RowOf("VICTORY_TEXTURE_BUDGET_MB"));
+            AddCard("Zero-copy paths", rows);
+
+            AddNoteCard("Memory map",
+                "Xbox Series X: 16 GB unified \u2014 10 GB GPU fast (560 GB/s) + 3.5 GB GPU slow (336 GB/s) + 2.5 GB system.\r\n" +
+                "Xbox Series S: 10 GB unified \u2014 8 GB GPU (224 GB/s) + 2 GB system.\r\n\r\n" +
+                "A console never copies between CPU and GPU memory. On a PC the title's memory lives in system RAM and the card reads it over PCIe, " +
+                "so the runtime keeps copies and refreshes them. The zero-copy switches keep that memory in place instead; the pagefile covers the commit " +
+                "limit a console does not need.");
+        }
+        private void ApplyMemoryPlan()
+        {
+            MemoryPlan plan = MemoryPlan.ForConsole(Val("RIZZ_CONSOLE"), _hw, _values);
+            foreach (KeyValuePair<string, string> kv in plan.Values) _values[kv.Key] = kv.Value;
+            RebuildPage();
+            SetStatus("Console profile applied: " + plan.ConsoleTitle + " \u2014 press Launch or Save", Theme.Success);
+        }
+
+        private static bool IsNumericAuto(string key)
+        {
+            foreach (string k in NumericAutoKeys) if (k == key) return true;
+            return false;
         }
         private void BuildQualityPage()
         {
@@ -856,7 +926,13 @@ namespace RizzAmd
         private RzSelect MakeSelect(Option o)
         {
             RzSelect s = new RzSelect(o.Values, o.Labels, Val(o.Key), 240);
-            s.Changed += delegate { Set(o.Key, s.Value); UpdatePresetChips(); };
+            s.Changed += delegate
+            {
+                Set(o.Key, s.Value);
+                UpdatePresetChips();
+                if (o.Key == "RIZZ_CONSOLE" && !IsDisposed && IsHandleCreated)
+                    BeginInvoke((MethodInvoker)delegate { RebuildPage(); });
+            };
             return s;
         }
 
@@ -945,6 +1021,29 @@ namespace RizzAmd
                         return false;
                     }
                 }
+                else if (o.Kind == OptKind.Text && IsNumericAuto(o.Key))
+                {
+                    if (v.Length == 0) continue;
+                    int n;
+                    if (!int.TryParse(v, out n) || n < 0)
+                    {
+                        SetStatus(o.Label + ": enter a whole number or leave it empty.", Theme.Danger);
+                        Navigate(o.Page);
+                        return false;
+                    }
+                    if (o.Key == "VICTORY_INPLACE" && n > 3)
+                    {
+                        SetStatus(o.Label + ": use 0 to 3.", Theme.Danger);
+                        Navigate(o.Page);
+                        return false;
+                    }
+                    if (o.Key == "VICTORY_WINDOW_KB" && (n < 16 || n > 1024))
+                    {
+                        SetStatus(o.Label + ": use 16 to 1024 KiB.", Theme.Danger);
+                        Navigate(o.Page);
+                        return false;
+                    }
+                }
                 else if (o.Kind == OptKind.Text && IsDecimal(o.Key))
                 {
                     if (v.Length == 0) continue;
@@ -991,7 +1090,9 @@ namespace RizzAmd
             Dictionary<string, string> fresh = Catalog.Defaults();
             string gameExe;
             string customEnv;
-            ConfigStore.Load(_root, fresh, out gameExe, out customEnv);
+            bool consoleExplicit;
+            ConfigStore.Load(_root, fresh, out gameExe, out customEnv, out consoleExplicit);
+            if (!consoleExplicit) fresh["RIZZ_CONSOLE"] = MemoryPlan.RecommendedConsole(_hw);
             _values.Clear();
             foreach (KeyValuePair<string, string> kv in fresh) _values[kv.Key] = kv.Value;
             _gameExe = gameExe;
