@@ -137,6 +137,7 @@ namespace RizzAmd
 
             // ------------------------------------------------------------- display
             Tog("RIZZ_FRAMEGEN", "display", "Frame generation", "FSR 3.1.6 HUD-less 2x display FPS. Off = pure native, lowest latency.", "0");
+            Tog("VICTORY_FRAMEGEN_EMA", "display", "Frame-time smoothing", "EMA pacing keeps generated frames evenly spaced.", "1");
             Tog("VICTORY_FRAMEGEN_AHEAD", "display", "Look-ahead submission", "Automatically set off while frame generation is enabled.", "1");
             Num("VICTORY_SUBMIT_FRAMES", "display", "Submitted frames", "2 = native pacing, 1 = smooth FG pacing. Auto-tuned with FG.", "2", 1, 3, 1, "fr");
             Tog("VICTORY_FRAMEGEN_HUDLESS", "display", "HUD-less FG capture", "Keeps the FPS HUD out of generated frames.", "1");

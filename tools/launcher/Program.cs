@@ -35,6 +35,10 @@ namespace RizzAmd
                     return;
                 }
                 Application.EnableVisualStyles();
+                string crashDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+                Application.ThreadException += delegate(object s, System.Threading.ThreadExceptionEventArgs e) { TryLog(crashDir, "launcher crash: " + e.Exception); };
+                AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e) { TryLog(crashDir, "launcher fatal: " + e.ExceptionObject); };
+
                 Application.SetCompatibleTextRenderingDefault(false);
 
                 if (args.Length > 0 && args[0] == "--overlay")
