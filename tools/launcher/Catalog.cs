@@ -186,7 +186,11 @@ namespace RizzAmd
             Num("VICTORY_TEXTURE_AWAY_MS", "quality", "Texture away timeout", "How long an unused texture stays resident.", "10000", 0, 60000, 100, "ms");
             Tog("VICTORY_TEXTURE_NO_WAIT", "quality", "Never wait for textures", "Skips blocking when a texture is not ready.", "1");
             Tri("VICTORY_TEXTURE_FILL", "quality", "Fill first-use textures", "Fills a texture on first use instead of leaving it empty (helps garbled UI text).");
+            TxtAuto("VICTORY_TEXTURE_MAX", "quality", "Texture size cap", "Largest texture level in pixels; empty = engine default. Try 2048 or 1024 to save VRAM.");
+            Tri("VICTORY_TEXTURE_STORE", "quality", "Keep larger mips", "Keeps larger texture levels from earlier runs, so they are not re-uploaded.");
             Tri("VICTORY_TEXTURE_FILL", "quality", "Fill first-use textures", "Fills a texture on first use instead of leaving it empty (helps garbled UI text).");
+            TxtAuto("VICTORY_TEXTURE_MAX", "quality", "Texture size cap", "Largest texture level in pixels; empty = engine default. Try 2048 or 1024 to save VRAM.");
+            Tri("VICTORY_TEXTURE_STORE", "quality", "Keep larger mips", "Keeps larger texture levels from earlier runs, so they are not re-uploaded.");
             Num("VICTORY_TEXTURE_LOOK_MS", "quality", "Texture look-ahead", "How far ahead texture requests are inspected.", "350", 0, 5000, 10, "ms");
             Auto("VICTORY_TEXTURE_KEEP_PERCENT", "quality", "Texture keep %", "Share of the texture pool kept resident. Empty = engine default.");
             Auto("VICTORY_TEXTURE_ROOM_PERCENT", "quality", "Texture room %", "Share of VRAM reserved for textures. Empty = engine default.");

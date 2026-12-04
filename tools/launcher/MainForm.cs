@@ -26,7 +26,7 @@ namespace RizzAmd
 
         private static readonly string[] DecimalKeys = { "VICTORY_AMBIENT", "VICTORY_AMBIENT_AIR", "VICTORY_AMBIENT_REFLECT", "VICTORY_FFX_SCALE", "VICTORY_RENDER_SCALE", "VICTORY_MOUSE_SENS", "VICTORY_AMBIENT_SHADE", "VICTORY_AMBIENT_RT", "VICTORY_AMBIENT_SETTLE" };
         private static readonly string[] NonPresetKeys = { "RIZZ_EXTRA_ARGS", "RIZZ_WARM_JOBS", "RIZZ_WARM_MODE" };
-        private static readonly string[] NumericAutoKeys = { "VICTORY_INPLACE", "VICTORY_INPLACE_MB", "VICTORY_STAGE3_UMA_MAX_KB", "VICTORY_WINDOW_KB", "VICTORY_TEXTURE_BUDGET_MB" };
+        private static readonly string[] NumericAutoKeys = { "VICTORY_INPLACE", "VICTORY_INPLACE_MB", "VICTORY_STAGE3_UMA_MAX_KB", "VICTORY_WINDOW_KB", "VICTORY_TEXTURE_BUDGET_MB", "VICTORY_TEXTURE_MAX" };
 
         private readonly string _root;
         private readonly Dictionary<string, string> _values;
@@ -667,6 +667,8 @@ namespace RizzAmd
             rows.Add(RowOf("VICTORY_TEXTURE_AWAY_MS"));
             rows.Add(RowOf("VICTORY_TEXTURE_NO_WAIT"));
             rows.Add(RowOf("VICTORY_TEXTURE_FILL"));
+            rows.Add(RowOf("VICTORY_TEXTURE_MAX"));
+            rows.Add(RowOf("VICTORY_TEXTURE_STORE"));
             rows.Add(RowOf("VICTORY_TEXTURE_LOOK_MS"));
             AddCard("Texture streaming", rows);
 
@@ -1334,24 +1336,29 @@ namespace RizzAmd
         {
             if (GameRunning())
             {
-                SetStatus("Close the game before exporting the save.", Theme.Warn);
+                MessageBox.Show(this, "Close the game before exporting the save.", "Export save",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (!SaveArchive.HasSaves(_root))
             {
-                SetStatus("No saves yet \u2014 run the game once first.", Theme.Danger);
+                MessageBox.Show(this, "There is no save yet in data\\.\r\nRun the game once first, then export.",
+                    "Export save", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             try
             {
                 string file = SaveArchive.Export(_root, DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                Log("exported save: " + file);
                 SetStatus("Save exported: " + Path.GetFileName(file), Theme.Success);
                 try { Process.Start("explorer.exe", "/select,\"" + file + "\""); }
                 catch { }
             }
             catch (Exception ex)
             {
-                SetStatus("Export failed: " + ex.Message, Theme.Danger);
+                Log("export failed: " + ex);
+                MessageBox.Show(this, "Export failed:\r\n\r\n" + ex.Message, "Export save",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1359,7 +1366,8 @@ namespace RizzAmd
         {
             if (GameRunning())
             {
-                SetStatus("Close the game before importing a save.", Theme.Warn);
+                MessageBox.Show(this, "Close the game before importing a save.", "Import save",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             using (OpenFileDialog dlg = new OpenFileDialog())
@@ -1367,29 +1375,52 @@ namespace RizzAmd
                 dlg.Title = "Import save archive";
                 dlg.Filter = "Save archive (*.zip)|*.zip|All files (*.*)|*.*";
                 string backupDir = Path.Combine(_root, "saves-backup");
-                if (Directory.Exists(backupDir)) dlg.InitialDirectory = backupDir;
-                else dlg.InitialDirectory = _root;
+                dlg.InitialDirectory = Directory.Exists(backupDir) ? backupDir : _root;
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
-                DialogResult confirm = MessageBox.Show(this,
+                if (MessageBox.Show(this,
                     "Replace the current save in data\\ with this archive?\r\n\r\nA ZIP backup of the current save is written to saves-backup\\ first.",
-                    "Import save", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                if (confirm != DialogResult.Yes) return;
+                    "Import save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
                 try
                 {
+                    int files;
                     if (SaveArchive.HasSaves(_root))
-                        SaveArchive.Export(_root, "before-import-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
-                    SaveArchive.Import(_root, dlg.FileName);
-                    SetStatus("Save imported from " + Path.GetFileName(dlg.FileName), Theme.Success);
+                    {
+                        string backup = SaveArchive.Export(_root, "before-import-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                        Log("import backup: " + backup);
+                        files = SaveArchive.Import(_root, dlg.FileName);
+                    }
+                    else
+                    {
+                        files = SaveArchive.Import(_root, dlg.FileName);
+                    }
+                    Log("imported save: " + dlg.FileName + " (" + files + " files)");
+                    SetStatus("Save imported: " + files + " files", Theme.Success);
+                    MessageBox.Show(this, "Imported " + files + " file(s) from\r\n" + Path.GetFileName(dlg.FileName) +
+                        "\r\n\r\nStart the game and load the save.",
+                        "Import save", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {
-                    SetStatus("Import failed: " + ex.Message, Theme.Danger);
+                    Log("import failed: " + ex);
+                    MessageBox.Show(this, "Import failed:\r\n\r\n" + ex.Message, "Import save",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
 
+        private void Log(string message)
+        {
+            try
+            {
+                string dir = Path.Combine(_root, "logs");
+                Directory.CreateDirectory(dir);
+                File.AppendAllText(Path.Combine(dir, "launcher.log"),
+                    DateTime.Now.ToString("s") + "  " + message + "\r\n");
+            }
+            catch { }
+        }
         private void PagefileHelper()
         {
             string path = Path.Combine(_root, "pagefile_16gb_ram.ps1");

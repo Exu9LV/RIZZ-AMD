@@ -30,22 +30,33 @@ namespace RizzAmd
             return file;
         }
 
-        /// <summary>Extracts every entry, overwriting older files, and refuses paths outside data\.</summary>
-        public static void Import(string root, string zipPath)
+        /// <summary>
+        /// Extracts an archive into data\, overwriting older files. A single leading
+        /// "data/" folder (common in save packs from elsewhere) is stripped. Returns the
+        /// number of files written. Refuses entries that would land outside data\.
+        /// </summary>
+        public static int Import(string root, string zipPath)
         {
             string dir = DataDir(root);
             Directory.CreateDirectory(dir);
             string baseDir = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
 
+            int files = 0;
             using (ZipArchive archive = ZipFile.OpenRead(zipPath))
             {
+                string prefix = DetectDataPrefix(archive);
                 foreach (ZipArchiveEntry entry in archive.Entries)
                 {
-                    string target = Path.GetFullPath(Path.Combine(dir, entry.FullName));
+                    string name = entry.FullName.Replace('\\', '/');
+                    if (prefix.Length > 0 && name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        name = name.Substring(prefix.Length);
+                    if (name.Length == 0) continue;
+
+                    string target = Path.GetFullPath(Path.Combine(dir, name.Replace('/', Path.DirectorySeparatorChar)));
                     if (!target.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException("Archive entry points outside the save folder: " + entry.FullName);
 
-                    if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
+                    if (name.EndsWith("/", StringComparison.Ordinal))
                     {
                         Directory.CreateDirectory(target);
                         continue;
@@ -54,8 +65,23 @@ namespace RizzAmd
                     string parent = Path.GetDirectoryName(target);
                     if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
                     entry.ExtractToFile(target, true);
+                    files++;
                 }
             }
+            return files;
+        }
+
+        /// <summary>Returns "data/" when every entry lives under it, otherwise "".</summary>
+        private static string DetectDataPrefix(ZipArchive archive)
+        {
+            bool any = false;
+            foreach (ZipArchiveEntry entry in archive.Entries)
+            {
+                any = true;
+                string normalized = entry.FullName.Replace('\\', '/');
+                if (!normalized.StartsWith("data/", StringComparison.OrdinalIgnoreCase)) return "";
+            }
+            return any ? "data/" : "";
         }
     }
 }
