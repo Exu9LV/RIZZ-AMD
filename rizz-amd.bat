@@ -9,7 +9,7 @@ REM
 REM  GUI:  rizz-amd.exe            CLI:  rizz-amd.bat --no-gui [flags]
 REM  Help: rizz-amd.bat --help
 REM
-REM  Load order: built-in defaults -> config.bat -> rizz_config.bat
+REM  Load order: built-in defaults -> config.bat (or legacy rizz_config.bat)
 REM              -> custom_env.bat -> command-line flags
 REM ============================================================================
 
@@ -58,8 +58,11 @@ exit /b 0
 :after_gui
 
 call :set_defaults
-if exist "%ROOT%\config.bat" call "%ROOT%\config.bat"
-if exist "%ROOT%\rizz_config.bat" call "%ROOT%\rizz_config.bat"
+if exist "%ROOT%\config.bat" (
+  call "%ROOT%\config.bat"
+) else if exist "%ROOT%\rizz_config.bat" (
+  call "%ROOT%\rizz_config.bat"
+)
 if exist "%ROOT%\custom_env.bat" call "%ROOT%\custom_env.bat"
 if not defined PRESET goto presets_done
 if /I "%PRESET%"=="safe" call :set_safe
@@ -178,6 +181,10 @@ set "RIZZ_FRAMEGEN=0"
 set "RIZZ_CONSOLE=series-s"
 set "RIZZ_RUNTIME="
 set "VICTORY_FILL_TITLE=1"
+set "VICTORY_AMBIENT=1.0"
+set "VICTORY_AMBIENT_AIR=1.6"
+set "VICTORY_AMBIENT_REFLECT=1.1"
+set "VICTORY_AMBIENT_SHADE=0.6"
 set "VICTORY_TEXTURE_BUDGET_MB=2048"
 set "VICTORY_TEXTURE_STORE=0"
 set "VICTORY_MAP_LEAN=1"
@@ -190,9 +197,6 @@ set "GAME_DIR="
 set "GAME_EXE="
 
 set "VICTORY_FSR_PC=1"
-set "VICTORY_AMBIENT=0.75"
-set "VICTORY_AMBIENT_AIR=1.5"
-set "VICTORY_AMBIENT_REFLECT=1.0"
 set "VICTORY_SCALAR_SPLITS=0"
 set "VICTORY_SHOW_AFTER=1"
 set "VICTORY_KEEP_SHOWN=2"

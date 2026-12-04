@@ -178,10 +178,10 @@ namespace RizzAmd
             Tri("VICTORY_PORT_CONSTANTS", "uma", "Port 1 in-place buffers", "Keep title graphics memory in place; nothing is sent up or fetched back.");
             TxtAuto("VICTORY_TEXTURE_BUDGET_MB", "uma", "Texture copy budget", "Cap for texture copies in MB; empty = engine default.");
             // ------------------------------------------------------------- quality
-            Txt("VICTORY_AMBIENT", "quality", "Ambient light", "Scene ambient multiplier (float).", "0.75");
-            Txt("VICTORY_AMBIENT_AIR", "quality", "Ambient light: air", "Aerial / sky ambient multiplier (float).", "1.5");
-            Txt("VICTORY_AMBIENT_REFLECT", "quality", "Ambient light: reflections", "Reflection ambient multiplier (float).", "1.0");
-            TxtAuto("VICTORY_AMBIENT_SHADE", "quality", "Ambient light: shade", "Shade term of the ambient stand-in; empty = engine default.");
+            Txt("VICTORY_AMBIENT", "quality", "Ambient light", "Scene ambient multiplier (float); higher lifts shadowed areas.", "1.0");
+            Txt("VICTORY_AMBIENT_AIR", "quality", "Ambient light: air", "Aerial / sky ambient multiplier (float).", "1.6");
+            Txt("VICTORY_AMBIENT_REFLECT", "quality", "Ambient light: reflections", "Reflection ambient multiplier (float).", "1.1");
+            Txt("VICTORY_AMBIENT_SHADE", "quality", "Ambient light: shade", "Light added in shade; raise it if shadows go pure black.", "0.6");
             TxtAuto("VICTORY_AMBIENT_RT", "quality", "Ambient light: ray-traced", "Ray-traced ambient term; empty = engine default.");
             TxtAuto("VICTORY_AMBIENT_SETTLE", "quality", "Ambient settle", "Seconds for the ambient mean to settle; empty = engine default.");
             Tog("VICTORY_SCALAR_SPLITS", "quality", "Scalar splits", "Splits scalar updates across frames (experimental).", "0");
