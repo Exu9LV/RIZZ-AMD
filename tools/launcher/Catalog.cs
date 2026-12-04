@@ -194,11 +194,6 @@ namespace RizzAmd
             Tri("VICTORY_TEXTURE_STORE", "quality", "Keep larger mips", "Keeps larger texture levels from earlier runs, so they are not re-uploaded.");
             TxtAuto("VICTORY_HELD_LEVELS", "quality", "Hold texture levels", "0 = keep whole textures; 1 = keep only the level first viewed (much less RAM).");
             Tri("VICTORY_MAP_LEAN", "memory", "Lean memory mapping", "Maps title memory with less overhead (VICTORY_MAP_LEAN).");
-            Tri("VICTORY_TEXTURE_FILL", "quality", "Fill first-use textures", "Fills a texture on first use instead of leaving it empty (helps garbled UI text).");
-            TxtAuto("VICTORY_TEXTURE_MAX", "quality", "Texture size cap", "Largest texture level in pixels; empty = engine default. Try 2048 or 1024 to save VRAM.");
-            Tri("VICTORY_TEXTURE_STORE", "quality", "Keep larger mips", "Keeps larger texture levels from earlier runs, so they are not re-uploaded.");
-            TxtAuto("VICTORY_HELD_LEVELS", "quality", "Hold texture levels", "0 = keep whole textures; 1 = keep only the level first viewed (much less RAM).");
-            Tri("VICTORY_MAP_LEAN", "memory", "Lean memory mapping", "Maps title memory with less overhead (VICTORY_MAP_LEAN).");
             Num("VICTORY_TEXTURE_LOOK_MS", "quality", "Texture look-ahead", "How far ahead texture requests are inspected.", "350", 0, 5000, 10, "ms");
             Auto("VICTORY_TEXTURE_KEEP_PERCENT", "quality", "Texture keep %", "Share of the texture pool kept resident. Empty = engine default.");
             Auto("VICTORY_TEXTURE_ROOM_PERCENT", "quality", "Texture room %", "Share of VRAM reserved for textures. Empty = engine default.");
