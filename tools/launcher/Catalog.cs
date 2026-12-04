@@ -128,9 +128,9 @@ namespace RizzAmd
             TxtAuto("VICTORY_MOUSE_SENS", "controls", "Mouse sensitivity", "Look multiplier; empty = engine default (try 0.5 to 2.0).");
             Tri("VICTORY_MOUSE_INVERT_Y", "controls", "Invert mouse Y", "Flips vertical look.");
             Tog("RIZZ_OVERLAY", "game", "Status overlay", "Small strip with FG / FSR status while the game runs.", "1");
-            Sel("RIZZ_OVERLAY_POS", "game", "Overlay position", "Top left is out of the way; under the HUD keeps it next to the telemetry panel.", "top-left",
-                new string[] { "top-left", "top-center", "under-hud" },
-                new string[] { "Top left", "Top centre", "Under the HUD" });
+            Sel("RIZZ_OVERLAY_POS", "game", "Overlay position", "Inside the HUD puts the strip in the telemetry panel itself; under the HUD sits right below it.", "inside-hud",
+                new string[] { "inside-hud", "under-hud", "top-left", "top-center" },
+                new string[] { "Inside the HUD", "Under the HUD", "Top left", "Top centre" });
             Num("RIZZ_WARM_JOBS", "game", "Shader warm-up jobs", "Parallel workers used by Warm Shaders and --warm.", "6", 1, 16, 1, "jobs");
             Sel("RIZZ_WARM_MODE", "game", "Warm-up scope", "Used = earlier runs (fast). All = every known pipeline (can take hours).", "used",
                 new string[] { "used", "all" }, new string[] { "Used pipelines", "All pipelines" });

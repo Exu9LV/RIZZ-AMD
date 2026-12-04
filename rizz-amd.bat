@@ -9,7 +9,7 @@ REM
 REM  GUI:  rizz-amd.exe            CLI:  rizz-amd.bat --no-gui [flags]
 REM  Help: rizz-amd.bat --help
 REM
-REM  Load order: built-in defaults -> config.bat (or legacy rizz_config.bat)
+REM  Load order: built-in defaults -> config.bat -> rizz_config.bat
 REM              -> custom_env.bat -> command-line flags
 REM ============================================================================
 
@@ -58,11 +58,8 @@ exit /b 0
 :after_gui
 
 call :set_defaults
-if exist "%ROOT%\config.bat" (
-  call "%ROOT%\config.bat"
-) else if exist "%ROOT%\rizz_config.bat" (
-  call "%ROOT%\rizz_config.bat"
-)
+if exist "%ROOT%\config.bat" call "%ROOT%\config.bat"
+if exist "%ROOT%\rizz_config.bat" call "%ROOT%\rizz_config.bat"
 if exist "%ROOT%\custom_env.bat" call "%ROOT%\custom_env.bat"
 if not defined PRESET goto presets_done
 if /I "%PRESET%"=="safe" call :set_safe

@@ -31,7 +31,7 @@ namespace RizzAmd
         {
             _text = text;
             _fgConfigured = fgConfigured;
-            _position = string.IsNullOrEmpty(position) ? "top-left" : position;
+            _position = string.IsNullOrEmpty(position) ? "inside-hud" : position;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             TopMost = true;
@@ -81,6 +81,11 @@ namespace RizzAmd
             {
                 x = wa.Left + (wa.Width - Width) / 2;
                 y = wa.Top + 34;
+            }
+            else if (_position == "inside-hud")
+            {
+                x = wa.Right - Width - 8;
+                y = wa.Top + 322;
             }
             else if (_position == "under-hud")
             {
