@@ -344,11 +344,67 @@ namespace RizzAmd
 
         private void InstallCompilerDll()
         {
-            using (OpenFileDialog dlg = new OpenFileDialog())
+            using (Form dialog = new Form())
             {
-                dlg.Title = "Select amdxc64.dll to use with the game";
-                dlg.Filter = "AMD shader compiler (amdxc64.dll)|amdxc64.dll|DLL files (*.dll)|*.dll";
-                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                dialog.Text = "AMD compiler DLL";
+                dialog.ClientSize = new Size(540, 150);
+                dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dialog.MaximizeBox = false;
+                dialog.MinimizeBox = false;
+                dialog.StartPosition = FormStartPosition.CenterParent;
+                dialog.BackColor = Theme.Bg;
+                dialog.ForeColor = Theme.Text;
+                dialog.Font = Theme.Body;
+
+                Label tip = new Label();
+                tip.Text = "Full path to amdxc64.dll (it will be copied next to the launcher):";
+                tip.AutoSize = true;
+                tip.ForeColor = Theme.Text;
+                tip.BackColor = Theme.Bg;
+                tip.Location = new Point(16, 16);
+                dialog.Controls.Add(tip);
+
+                TextBox path = new TextBox();
+                path.Location = new Point(16, 46);
+                path.Width = 500;
+                path.BackColor = Theme.Field;
+                path.ForeColor = Theme.Text;
+                path.BorderStyle = BorderStyle.FixedSingle;
+                dialog.Controls.Add(path);
+
+                Button install = new Button();
+                install.Text = "Install";
+                install.FlatStyle = FlatStyle.Flat;
+                install.FlatAppearance.BorderColor = Theme.Field;
+                install.BackColor = Theme.Card;
+                install.ForeColor = Theme.Text;
+                install.Location = new Point(326, 100);
+                install.Size = new Size(90, 32);
+                install.DialogResult = DialogResult.OK;
+                dialog.Controls.Add(install);
+
+                Button cancel = new Button();
+                cancel.Text = "Cancel";
+                cancel.FlatStyle = FlatStyle.Flat;
+                cancel.FlatAppearance.BorderColor = Theme.Field;
+                cancel.BackColor = Theme.Card;
+                cancel.ForeColor = Theme.Text;
+                cancel.Location = new Point(426, 100);
+                cancel.Size = new Size(90, 32);
+                cancel.DialogResult = DialogResult.Cancel;
+                dialog.Controls.Add(cancel);
+
+                dialog.AcceptButton = install;
+                dialog.CancelButton = cancel;
+
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+                string source = path.Text.Trim().Trim('"');
+                if (source.Length == 0 || !File.Exists(source))
+                {
+                    SetStatus("That file does not exist.", Theme.Danger);
+                    return;
+                }
 
                 try
                 {
@@ -358,8 +414,8 @@ namespace RizzAmd
                         string backup = target + "." + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".bak";
                         File.Copy(target, backup, true);
                     }
-                    File.Copy(dlg.FileName, target, true);
-                    SetStatus("Installed " + Path.GetFileName(dlg.FileName) + " as the local amdxc64.dll.", Theme.Success);
+                    File.Copy(source, target, true);
+                    SetStatus("Installed amdxc64.dll from " + source, Theme.Success);
                 }
                 catch (Exception ex)
                 {
