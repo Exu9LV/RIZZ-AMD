@@ -35,7 +35,6 @@ if not exist "tools\launcher\app.ico" (
   "tools\launcher\UnifiedMemory.cs" ^
   "tools\launcher\OverlayForm.cs" ^
   "tools\launcher\SaveArchive.cs" ^
-  "tools\launcher\FolderBrowserForm.cs" ^
   "tools\launcher\ConfigStore.cs" ^
   "tools\launcher\Hardware.cs" ^
   "tools\launcher\MainForm.cs" ^

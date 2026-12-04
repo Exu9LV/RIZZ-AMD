@@ -859,9 +859,9 @@ namespace RizzAmd
             rows.Add(ButtonRow("Export save (ZIP)", "Packs data\\ into saves-backup\\rizz-save-<date>.zip.", "Export ZIP", BtnStyle.Secondary, delegate { ExportSave(); }));
             rows.Add(ButtonRow("Import save (ZIP)", "Restores a ZIP exported here; the current save is backed up first.", "Import ZIP", BtnStyle.Ghost, delegate { ImportSave(); }));
             rows.Add(ButtonRow("16 GB pagefile helper", "Sets C:\\pagefile.sys to 16\u201332 GB. Needs administrator approval.", "Configure", BtnStyle.Ghost, delegate { PagefileHelper(); }));
-            rows.Add(ButtonRow("Open save folder", "data\\<title>\\saves \u2014 where the game keeps its saves.", "Open", BtnStyle.Ghost, delegate { OpenSaveFolder(); }));
-            rows.Add(ButtonRow("Open logs folder", "Where last_run.log and bug reports are written.", "Open", BtnStyle.Ghost, delegate { OpenLogs(); }));
-            rows.Add(ButtonRow("Open README", "Requirements, quick start and troubleshooting.", "Open", BtnStyle.Ghost, delegate { OpenReadme(); }));
+            rows.Add(ButtonRow("Copy save path", "Puts data\\<title>\\saves on the clipboard (paste it into Explorer).", "Copy", BtnStyle.Ghost, delegate { OpenSaveFolder(); }));
+            rows.Add(ButtonRow("Copy logs path", "Puts logs\\ on the clipboard (last_run.log, bug reports).", "Copy", BtnStyle.Ghost, delegate { OpenLogs(); }));
+            rows.Add(ButtonRow("Copy README path", "Puts README.md on the clipboard.", "Copy", BtnStyle.Ghost, delegate { OpenReadme(); }));
             AddCard("Utilities", rows);
 
             AddNoteCard("Troubleshooting",
@@ -1352,8 +1352,7 @@ namespace RizzAmd
             {
                 string file = SaveArchive.Export(_root, DateTime.Now.ToString("yyyyMMdd-HHmmss"));
                 Log("exported save: " + file);
-                SetStatus("Save exported: " + Path.GetFileName(file), Theme.Success);
-                using (FolderBrowserForm f = new FolderBrowserForm(Path.GetDirectoryName(file))) f.ShowDialog(this);
+                CopyPath(file, "Save exported");
             }
             catch (Exception ex)
             {
@@ -1375,30 +1374,22 @@ namespace RizzAmd
             {
                 dlg.Title = "Import save archive";
                 dlg.Filter = "Save archive (*.zip)|*.zip|All files (*.*)|*.*";
-                string backupDir = Path.Combine(_root, "saves-backup");
-                dlg.InitialDirectory = Directory.Exists(backupDir) ? backupDir : _root;
+                string downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+                dlg.InitialDirectory = Directory.Exists(downloads) ? downloads : _root;
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
-
-                if (MessageBox.Show(this,
-                    "Replace the current save in data\\ with this archive?\r\n\r\nA ZIP backup of the current save is written to saves-backup\\ first.",
-                    "Import save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
                 try
                 {
-                    int files;
                     if (SaveArchive.HasSaves(_root))
                     {
                         string backup = SaveArchive.Export(_root, "before-import-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
                         Log("import backup: " + backup);
-                        files = SaveArchive.Import(_root, dlg.FileName);
                     }
-                    else
-                    {
-                        files = SaveArchive.Import(_root, dlg.FileName);
-                    }
+                    int files = SaveArchive.Import(_root, dlg.FileName);
                     Log("imported save: " + dlg.FileName + " (" + files + " files)");
                     SetStatus("Save imported: " + files + " files", Theme.Success);
-                    MessageBox.Show(this, "Imported " + files + " file(s) from\r\n" + Path.GetFileName(dlg.FileName) +
+                    MessageBox.Show(this,
+                        "Imported " + files + " file(s) into\r\n" + SaveArchive.SavesRoot(_root) +
                         "\r\n\r\nStart the game and load the save.",
                         "Import save", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
@@ -1409,6 +1400,42 @@ namespace RizzAmd
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
+        }
+
+        private void CopyPath(string path, string title)
+        {
+            try { Clipboard.SetText(path); }
+            catch { }
+            SetStatus(title + ": " + path, Theme.Dim);
+            MessageBox.Show(this,
+                title + ":\r\n\r\n" + path + "\r\n\r\nThe path is on the clipboard - paste it into Explorer's address bar.",
+                title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void OpenSaveFolder()
+        {
+            string dir = SaveArchive.SavesRoot(_root);
+            if (!Directory.Exists(dir)) { try { Directory.CreateDirectory(dir); } catch { } }
+            CopyPath(dir, "Save folder");
+        }
+
+        private void OpenLogs()
+        {
+            string dir = Path.Combine(_root, "logs");
+            if (!Directory.Exists(dir)) { try { Directory.CreateDirectory(dir); } catch { } }
+            CopyPath(dir, "Logs folder");
+        }
+
+        private void OpenFolder()
+        {
+            CopyPath(_root, "Launch folder");
+        }
+
+        private void OpenReadme()
+        {
+            string path = Path.Combine(_root, "README.md");
+            if (!File.Exists(path)) { SetStatus("README.md not found.", Theme.Danger); return; }
+            CopyPath(path, "README path");
         }
 
         private void Log(string message)
@@ -1445,76 +1472,6 @@ namespace RizzAmd
                 SetStatus("Pagefile helper cancelled.", Theme.Dim);
             }
         }
-
-        private void ShellOpen(string path)
-        {
-            try
-            {
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = path;
-                psi.UseShellExecute = true;
-                Process.Start(psi);
-            }
-            catch
-            {
-                try
-                {
-                    ProcessStartInfo cmd = new ProcessStartInfo("cmd.exe", "/c start \"\" \"" + path + "\"");
-                    cmd.UseShellExecute = false;
-                    cmd.CreateNoWindow = true;
-                    Process.Start(cmd);
-                }
-                catch { }
-            }
-        }
-        private void OpenSaveFolder()
-        {
-            try
-            {
-                string dir = SaveArchive.SavesRoot(_root);
-                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                ShellOpen(dir);
-                SetStatus("Opened save folder: " + dir, Theme.Dim);
-            }
-            catch (Exception ex)
-            {
-                SetStatus("Could not open the save folder: " + ex.Message, Theme.Danger);
-            }
-        }
-        private void OpenLogs()
-        {
-            string dir = Path.Combine(_root, "logs");
-            try
-            {
-                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                ShellOpen(dir);
-                SetStatus("Opened logs folder.", Theme.Dim);
-            }
-            catch (Exception ex) { SetStatus("Could not open logs: " + ex.Message, Theme.Danger); }
-        }
-
-        private void OpenFolder()
-        {
-            try
-            {
-                ShellOpen(_root);
-                SetStatus("Opened the launch folder.", Theme.Dim);
-            }
-            catch (Exception ex) { SetStatus("Could not open the folder: " + ex.Message, Theme.Danger); }
-        }
-
-        private void OpenReadme()
-        {
-            string path = Path.Combine(_root, "README.md");
-            if (!File.Exists(path)) { SetStatus("README.md not found.", Theme.Danger); return; }
-            try
-            {
-                ShellOpen(path);
-                SetStatus("Opened README.md.", Theme.Dim);
-            }
-            catch (Exception ex) { SetStatus("Could not open README: " + ex.Message, Theme.Danger); }
-        }
-
         private void VerifyBinaries()
         {
             string sums = Path.Combine(_root, "SHA256SUMS.txt");
