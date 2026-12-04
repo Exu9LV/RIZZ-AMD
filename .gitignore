@@ -11,3 +11,4 @@ launcher_prefs.bat
 .tmp_*/
 tools/launcher/obj/
 rizz-amd.exe.old
+rizz_config.bat.bak
