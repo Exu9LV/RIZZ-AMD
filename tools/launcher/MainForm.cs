@@ -26,7 +26,7 @@ namespace RizzAmd
 
         private static readonly string[] DecimalKeys = { "VICTORY_AMBIENT", "VICTORY_AMBIENT_AIR", "VICTORY_AMBIENT_REFLECT", "VICTORY_FFX_SCALE", "VICTORY_RENDER_SCALE", "VICTORY_MOUSE_SENS", "VICTORY_AMBIENT_SHADE", "VICTORY_AMBIENT_RT", "VICTORY_AMBIENT_SETTLE" };
         private static readonly string[] NonPresetKeys = { "RIZZ_EXTRA_ARGS", "RIZZ_WARM_JOBS", "RIZZ_WARM_MODE" };
-        private static readonly string[] NumericAutoKeys = { "VICTORY_INPLACE", "VICTORY_INPLACE_MB", "VICTORY_STAGE3_UMA_MAX_KB", "VICTORY_WINDOW_KB", "VICTORY_TEXTURE_BUDGET_MB", "VICTORY_TEXTURE_MAX" };
+        private static readonly string[] NumericAutoKeys = { "VICTORY_INPLACE", "VICTORY_INPLACE_MB", "VICTORY_STAGE3_UMA_MAX_KB", "VICTORY_WINDOW_KB", "VICTORY_TEXTURE_BUDGET_MB", "VICTORY_TEXTURE_MAX", "VICTORY_HELD_LEVELS" };
 
         private readonly string _root;
         private readonly Dictionary<string, string> _values;
@@ -484,6 +484,7 @@ namespace RizzAmd
             exe.Editor = exeRow;
             rows.Add(exe);
             rows.Add(RowOf("RIZZ_EXTRA_ARGS"));
+            rows.Add(RowOf("RIZZ_RUNTIME"));
             AddCard("Target", rows);
 
             rows = new List<Row>();
@@ -570,6 +571,32 @@ namespace RizzAmd
                 "The full list lives in docs\\controls.md.");
         }
 
+        private void ApplyMemorySaverPlan()
+        {
+            PresetDef safe = null;
+            foreach (PresetDef d in Catalog.Presets()) if (d.Key == "safe") safe = d;
+            if (safe == null) return;
+            foreach (KeyValuePair<string, string> kv in safe.Values) _values[kv.Key] = kv.Value;
+            _values["RIZZ_CONSOLE"] = "series-s";
+            _values["VICTORY_SEGMENT_TIGHT"] = "80";
+            _values["VICTORY_OUTPUT"] = "1920x1080";
+            _values["VICTORY_RENDER_SCALE"] = "0.7";
+            _values["VICTORY_UPSCALER"] = "7";
+            _values["VICTORY_TEXTURE_MAX"] = "2048";
+            _values["VICTORY_TEXTURE_BUDGET_MB"] = "2048";
+            _values["VICTORY_CARD_BUFFERS_MB"] = "1024";
+            _values["VICTORY_INPLACE"] = "3";
+            _values["VICTORY_INPLACE_MB"] = "2048";
+            _values["VICTORY_WINDOW_KB"] = "64";
+            _values["VICTORY_HELD_LEVELS"] = "1";
+            _values["VICTORY_TEXTURE_STORE"] = "0";
+            _values["VICTORY_MAP_LEAN"] = "1";
+            _values["VICTORY_TEXTURE_FILL"] = "1";
+            _values["RIZZ_FRAMEGEN"] = "0";
+            _values["RIZZ_PROFILE"] = "custom";
+            RebuildPage();
+            SetStatus("Memory saver applied: fewer texture levels, capped budgets, lean mapping", Theme.Success);
+        }
         private void ApplyLowMemoryPlan(bool lowRes)
         {
             PresetDef safe = null;
@@ -652,13 +679,16 @@ namespace RizzAmd
 
             RzButton ram16 = new RzButton("Apply 16 GB plan", BtnStyle.Accent, 190, 38);
             ram16.Click += delegate { ApplyLowMemoryPlan(false); };
+            RzButton saver = new RzButton("Memory saver", BtnStyle.Ghost, 140, 38);
+            saver.Click += delegate { ApplyMemorySaverPlan(); };
             RzButton ram720 = new RzButton("Apply 720p plan", BtnStyle.Ghost, 190, 38);
             ram720.Click += delegate { ApplyLowMemoryPlan(true); };
             AddTextCard("Low memory plans",
                 "For 16 GB RAM machines and 8-12 GB cards: tight budgets, in-place memory and FidelityFX upscaling.\r\n" +
                 "16 GB plan keeps 1080p output at a 0.7 render scale; 720p plan renders 1280x720 at 0.5 for the biggest win.\r\n" +
+                "Memory saver caps texture levels and buffers for the smallest RAM/VRAM footprint.\r\n" +
                 "Keep the pagefile at 32-48 GB on an SSD - a console has no commit limit to hit.", Theme.Text,
-                new RzButton[] { ram16, ram720 }, 0);
+                new RzButton[] { ram16, saver, ram720 }, 0);
 
             List<Row> rows = new List<Row>();
             rows.Add(RowOf("RIZZ_CONSOLE"));
@@ -715,6 +745,7 @@ namespace RizzAmd
             rows.Add(RowOf("VICTORY_TEXTURE_FILL"));
             rows.Add(RowOf("VICTORY_TEXTURE_MAX"));
             rows.Add(RowOf("VICTORY_TEXTURE_STORE"));
+            rows.Add(RowOf("VICTORY_HELD_LEVELS"));
             rows.Add(RowOf("VICTORY_TEXTURE_LOOK_MS"));
             AddCard("Texture streaming", rows);
 
@@ -761,6 +792,7 @@ namespace RizzAmd
         {
             List<Row> rows = new List<Row>();
             rows.Add(RowOf("VICTORY_RESIDENCY"));
+            rows.Add(RowOf("VICTORY_MAP_LEAN"));
             rows.Add(RowOf("VICTORY_SEGMENT_TIGHT"));
             rows.Add(RowOf("VICTORY_WAIT_RESIDENT"));
             rows.Add(RowOf("VICTORY_KEEP_FREED"));
@@ -836,6 +868,7 @@ namespace RizzAmd
             rows.Add(RowOf("VICTORY_UPLOAD_AHEAD"));
             rows.Add(RowOf("VICTORY_HOLES_ONCE"));
             rows.Add(RowOf("VICTORY_FILE_CACHE"));
+            rows.Add(RowOf("VICTORY_FILL_TITLE"));
             rows.Add(RowOf("VICTORY_CLOSED_PLAN"));
             AddCard("Queues & descriptors", rows);
 

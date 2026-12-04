@@ -69,6 +69,7 @@ if /I "%PRESET%"=="main" call :set_main
 if defined CLI_FG call :set_fg
 
 if /I not "%RIZZ_CONSOLE%"=="series-x" set "RIZZ_CONSOLE=series-s"
+if not defined RIZZ_RUNTIME set "RIZZ_RUNTIME=%ROOT%\RIZZ_AMD.exe"
 call :apply_dirs
 
 REM Frame generation requires single-frame submits and look-ahead off.
@@ -84,9 +85,9 @@ if "%RIZZ_FRAMEGEN%"=="1" (
 if "%DUMP_ONLY%"=="1" goto dump
 if "%DO_WARM%"=="1" goto warm
 
-if not exist "%ROOT%\RIZZ_AMD.exe" goto no_runtime
+if not exist "%RIZZ_RUNTIME%" goto no_runtime
 if not exist "%GAME_EXE%" goto no_game
-if /I "%GAME_EXE%"=="%ROOT%\RIZZ_AMD.exe" goto wrong_exe
+if /I "%GAME_EXE%"=="%RIZZ_RUNTIME%" goto wrong_exe
 if /I "%GAME_EXE%"=="%ROOT%\rizz-amd.exe" goto wrong_exe
 
 set "FG_LABEL=OFF (pure native)"
@@ -100,9 +101,9 @@ echo ===========================================================================
 
 pushd "%ROOT%"
 if "%NO_WAIT%"=="1" (
-    start "" /B /ABOVENORMAL "%ROOT%\RIZZ_AMD.exe" run --console %RIZZ_CONSOLE% "%GAME_EXE%" --execute %RIZZ_EXTRA_ARGS%
+    start "" /B /ABOVENORMAL "%RIZZ_RUNTIME%" run --console %RIZZ_CONSOLE% "%GAME_EXE%" --execute %RIZZ_EXTRA_ARGS%
 ) else (
-    start "" /WAIT /B /ABOVENORMAL "%ROOT%\RIZZ_AMD.exe" run --console %RIZZ_CONSOLE% "%GAME_EXE%" --execute %RIZZ_EXTRA_ARGS%
+    start "" /WAIT /B /ABOVENORMAL "%RIZZ_RUNTIME%" run --console %RIZZ_CONSOLE% "%GAME_EXE%" --execute %RIZZ_EXTRA_ARGS%
 )
 popd
 if "%NO_PAUSE%"=="0" pause
@@ -124,7 +125,7 @@ exit /b 0
 
 :no_runtime
 echo ============================================================================
-echo  [!] RIZZ_AMD.exe not found in "%ROOT%"
+echo  [!] Runtime not found: "%RIZZ_RUNTIME%"
 echo  Re-extract the complete RIZZ AMD release into one folder.
 echo ============================================================================
 if "%NO_PAUSE%"=="0" pause
@@ -175,6 +176,8 @@ REM ============================================================================
 set "RIZZ_PROFILE=main-native"
 set "RIZZ_FRAMEGEN=0"
 set "RIZZ_CONSOLE=series-s"
+set "RIZZ_RUNTIME="
+set "VICTORY_FILL_TITLE=1"
 set "RIZZ_EXTRA_ARGS="
 set "RIZZ_WARM_JOBS=6"
 set "RIZZ_WARM_MODE=used"
@@ -377,8 +380,8 @@ set "VICTORY_LOG_FILE=%ROOT%\logs\last_run.log"
 exit /b 0
 
 :run_warm
-if not exist "%ROOT%\RIZZ_AMD.exe" (
-    echo [!] RIZZ_AMD.exe not found in "%ROOT%"
+if not exist "%RIZZ_RUNTIME%" (
+    echo [!] Runtime not found: "%RIZZ_RUNTIME%"
     exit /b 1
 )
 echo ============================================================================
@@ -387,9 +390,9 @@ echo  Make sure the game is not running.
 echo ============================================================================
 pushd "%ROOT%"
 if /I "%RIZZ_WARM_MODE%"=="all" (
-    "%ROOT%\RIZZ_AMD.exe" warm --jobs %RIZZ_WARM_JOBS%
+    "%RIZZ_RUNTIME%" warm --jobs %RIZZ_WARM_JOBS%
 ) else (
-    "%ROOT%\RIZZ_AMD.exe" warm --used --jobs %RIZZ_WARM_JOBS%
+    "%RIZZ_RUNTIME%" warm --used --jobs %RIZZ_WARM_JOBS%
 )
 popd
 exit /b 0

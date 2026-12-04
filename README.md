@@ -38,11 +38,11 @@ The package ships a fully rebranded **RIZZ AMD launcher** (`rizz-amd.exe`) with 
 Every setting the runtime reads is available in the UI and persisted to disk, so you can tune the game exactly the way you want before it starts.
 
 - **My PC** — detects your CPU, GPU, VRAM, RAM, pagefile and Windows build, then **Auto configuration** picks the profile, worker counts and budgets for this exact machine.
-- **Game & Launch** — target executable, extra command-line arguments, intro skip, optional status overlay (live FG/FPS strip while playing), shader warm-up jobs.
+- **Game & Launch** — target executable, extra command-line arguments, an engine binary override (`RIZZ_RUNTIME`) for newer fork runtimes, intro skip, optional status overlay (live FG/FPS strip while playing), shader warm-up jobs.
 - **Controls** — the keyboard-as-gamepad map, mouse sensitivity and Y inversion, and the runtime hotkeys.
 - **Display & Frame Gen** — FSR 3.1.6 frame generation, EMA smoothing, look-ahead, submitted frames, HUD-less capture, tearing / VSync, frame-interval cap, output resolution, render scale, FPS HUD and its corner.
 - **AMD & FSR** — FidelityFX upscaler, upscaler mode (the title's own vs FidelityFX), FidelityFX and render scale, FSR 4K mode, output resolution, RDNA shader paths, GPU adapter match and the D3D12 debug layer.
-- **Unified Memory** — the Xbox memory map next to your VRAM/RAM/pagefile, a fit verdict, and one-click console profiles (console model, matching budget preset, in-place title memory, copy-window size) plus the zero-copy UMA and renderer-port switches.
+- **Unified Memory** — the Xbox memory map next to your VRAM/RAM/pagefile, a fit verdict, and one-click console profiles (console model, matching budget preset, in-place title memory, copy-window size) plus the zero-copy UMA and renderer-port switches, the 16 GB / 720p / memory-saver plans and the pagefile helper.
 - **Rendering Quality** — ambient light terms (scene, air, reflections, shade, ray-traced, settle), scalar splits, texture streaming timings, texture fill and texture budgets.
 - **Shaders & Pipelines** — skip hash, pipeline library cache, save interval, worker threads and every wait cap.
 - **Memory & VRAM** — residency, segment tightness, staging / window / scratch budgets, idle trims, lists and pools.
@@ -81,6 +81,7 @@ A console shares one pool between CPU and GPU. A PC does not: the title's memory
 | **Main · FG 2x** | Same profile with FSR 3.1.6 HUD-less frame generation 2x and single-frame submission pacing. |
 | **Safe · 8–12 GB** | Tight VRAM budgets, `VICTORY_FILE_PHYSICAL=1`, VSync on, frame generation off for 8–12 GB cards. |
 | **Balanced** | 1080p output, 0.85 render scale with FidelityFX upscaling, texture cap 2048, longer texture look-ahead and in-place memory - the quality/FPS middle ground for 12 GB cards. |
+| **Memory saver** | Caps held texture levels (`VICTORY_HELD_LEVELS=1`), texture/card budgets and in-place size, and turns on lean mapping - smallest RAM/VRAM footprint. |
 | **Boost FPS** | Low-FPS rescue: Safe budgets with 80 % segment tightness and 40/65 % texture caps, in-place memory (`VICTORY_INPLACE=3`), 64 KiB copy windows, Series S console model and FidelityFX upscaling at 0.7 render scale. |
 
 Presets are starting points: every value they set can be changed afterwards, and the active preset is highlighted only while all of its values still match.

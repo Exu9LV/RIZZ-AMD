@@ -122,6 +122,7 @@ namespace RizzAmd
         {
             // ---------------------------------------------------------------- game
             Txt("RIZZ_EXTRA_ARGS", "game", "Extra arguments", "Appended to the runtime command line (optional).", "");
+            Txt("RIZZ_RUNTIME", "game", "Engine binary", "Path to a different runtime exe (e.g. a newer fork build). Empty = RIZZ_AMD.exe.", "");
             Tog("VICTORY_SKIP_INTRO", "game", "Skip intro videos", "Fast-forwards Bink boot clips; in-game videos play normally.", "0");
             Tog("VICTORY_KBM_PC", "controls", "PC keyboard & mouse", "Translates the keyboard into the gamepad the title expects.", "1");
             TxtAuto("VICTORY_MOUSE_SENS", "controls", "Mouse sensitivity", "Look multiplier; empty = engine default (try 0.5 to 2.0).");
@@ -191,9 +192,13 @@ namespace RizzAmd
             Tri("VICTORY_TEXTURE_FILL", "quality", "Fill first-use textures", "Fills a texture on first use instead of leaving it empty (helps garbled UI text).");
             TxtAuto("VICTORY_TEXTURE_MAX", "quality", "Texture size cap", "Largest texture level in pixels; empty = engine default. Try 2048 or 1024 to save VRAM.");
             Tri("VICTORY_TEXTURE_STORE", "quality", "Keep larger mips", "Keeps larger texture levels from earlier runs, so they are not re-uploaded.");
+            TxtAuto("VICTORY_HELD_LEVELS", "quality", "Hold texture levels", "0 = keep whole textures; 1 = keep only the level first viewed (much less RAM).");
+            Tri("VICTORY_MAP_LEAN", "memory", "Lean memory mapping", "Maps title memory with less overhead (VICTORY_MAP_LEAN).");
             Tri("VICTORY_TEXTURE_FILL", "quality", "Fill first-use textures", "Fills a texture on first use instead of leaving it empty (helps garbled UI text).");
             TxtAuto("VICTORY_TEXTURE_MAX", "quality", "Texture size cap", "Largest texture level in pixels; empty = engine default. Try 2048 or 1024 to save VRAM.");
             Tri("VICTORY_TEXTURE_STORE", "quality", "Keep larger mips", "Keeps larger texture levels from earlier runs, so they are not re-uploaded.");
+            TxtAuto("VICTORY_HELD_LEVELS", "quality", "Hold texture levels", "0 = keep whole textures; 1 = keep only the level first viewed (much less RAM).");
+            Tri("VICTORY_MAP_LEAN", "memory", "Lean memory mapping", "Maps title memory with less overhead (VICTORY_MAP_LEAN).");
             Num("VICTORY_TEXTURE_LOOK_MS", "quality", "Texture look-ahead", "How far ahead texture requests are inspected.", "350", 0, 5000, 10, "ms");
             Auto("VICTORY_TEXTURE_KEEP_PERCENT", "quality", "Texture keep %", "Share of the texture pool kept resident. Empty = engine default.");
             Auto("VICTORY_TEXTURE_ROOM_PERCENT", "quality", "Texture room %", "Share of VRAM reserved for textures. Empty = engine default.");
@@ -269,6 +274,7 @@ namespace RizzAmd
             Tog("VICTORY_UPLOAD_AHEAD", "upload", "Upload ahead", "Uploads one frame ahead of submission.", "1");
             Num("VICTORY_HOLES_ONCE", "upload", "Holes once", "Hole resolution attempts per submission.", "30", 0, 256, 1, "");
             Tog("VICTORY_FILE_CACHE", "upload", "File cache", "Caches file reads used for uploads.", "1");
+            Tog("VICTORY_FILL_TITLE", "upload", "Fill title constants on card", "Fills constant buffers on the card, not from the CPU (fixes stretched meshes on the RX 580 fork).", "1");
             Tog("VICTORY_CLOSED_PLAN", "upload", "Closed plan", "Uses a closed submission plan.", "1");
             Tog("VICTORY_PORT_JOURNAL", "upload", "Port journal", "Journals descriptor port changes.", "1");
             Tog("VICTORY_PORT_GUARD", "upload", "Port guard", "Guards against out-of-range descriptor ports.", "1");
