@@ -133,6 +133,12 @@ namespace RizzAmd
             };
             Controls.Add(_header);
 
+            int chipW = 108;
+            int gap = 8;
+            List<PresetDef> presetList = Catalog.Presets();
+            int chipStart = ContentW - 22 - (presetList.Count * chipW + (presetList.Count - 1) * gap);
+            int textW = Math.Max(220, chipStart - 22 - 24);
+
             _title = new Label();
             _title.AutoSize = false;
             _title.BackColor = Theme.Bg;
@@ -140,7 +146,7 @@ namespace RizzAmd
             _title.Font = Theme.H1;
             _title.UseMnemonic = false;
             _title.TextAlign = ContentAlignment.MiddleLeft;
-            _title.Bounds = new Rectangle(22, 6, 450, 36);
+            _title.Bounds = new Rectangle(22, 6, textW, 36);
             _header.Controls.Add(_title);
 
             _desc = new Label();
@@ -150,13 +156,10 @@ namespace RizzAmd
             _desc.Font = Theme.Small;
             _desc.UseMnemonic = false;
             _desc.TextAlign = ContentAlignment.MiddleLeft;
-            _desc.Bounds = new Rectangle(24, 44, 450, 18);
+            _desc.Bounds = new Rectangle(24, 44, textW, 18);
             _header.Controls.Add(_desc);
 
-            int chipW = 108;
-            int gap = 8;
-            List<PresetDef> presetList = Catalog.Presets();
-            int cx = ContentW - 22 - (presetList.Count * chipW + (presetList.Count - 1) * gap);
+            int cx = chipStart;
             foreach (PresetDef preset in presetList)
             {
                 RzChip chip = new RzChip(preset.Chip, chipW, 30);
@@ -164,6 +167,7 @@ namespace RizzAmd
                 PresetDef captured = preset;
                 chip.Click += delegate { ApplyPreset(captured); };
                 _header.Controls.Add(chip);
+                chip.BringToFront();
                 _chips.Add(chip);
                 cx += chipW + gap;
             }
