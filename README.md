@@ -6,7 +6,7 @@ The package ships **two launchers in one executable**: a one-screen `rizz-amd.ex
 
 ![RIZZ AMD one-screen launcher](docs/screenshots/launcher-simple.png)
 
-![RIZZ AMD full launcher](docs/screenshots/launcher.png)
+![RIZZ AMD classic launcher (--classic)](docs/screenshots/launcher.png)
 
 ## What is in the box
 
@@ -55,7 +55,22 @@ If the AMD shader compiler itself fails, **AMD compiler DLL...** installs a chos
 
 ## The launcher
 
-The default window shows only the console profile, output resolution, FSR, frame generation, Warm shaders, Import save and Launch. Everything else lives in the full launcher (`--classic`), where every setting the runtime reads is available and persisted to disk.
+### One-screen launcher (default)
+
+Starting `rizz-amd.exe` with no arguments opens this window. It contains only what a run needs:
+
+- **Console** — Series S (Lockhart) or Series X (Anaconda), passed to the runtime as `--console`.
+- **Output resolution** — 1280x720, 1920x1080, 2560x1440 or 3840x2160 (`VICTORY_OUTPUT`).
+- **Upscaling (FidelityFX)** with **FSR scale** — when ticked it sets the only FSR4-compatible profile (Series X, 1920x1080, 0.6667, DX12 FidelityFX folder).
+- **Frame generation** — FSR 3.1.6 2x, off by default.
+- **Warm shaders** — runs `rizz-amd.bat --warm` in the background (pipeline pre-compile).
+- **Import save (ZIP)** — restores the save folder from an archive, with a backup of the current save.
+- **AMD compiler DLL...** — installs a chosen `amdxc64.dll` next to the launcher.
+- **Save** and **Launch**.
+
+### Classic launcher (`--classic`)
+
+Run `rizz-amd.exe --classic` for the full interface. Every setting the runtime reads is available there and persisted to disk. The screenshots below show this classic interface.
 
 - **My PC** — detects your CPU, GPU, VRAM, RAM, pagefile and Windows build, then **Auto configuration** picks the profile, worker counts and budgets for this exact machine.
 - **Game & Launch** — target executable, extra command-line arguments, an engine binary override (`RIZZ_RUNTIME`) for newer fork runtimes, intro skip, optional status overlay (live FG/FPS strip while playing), shader warm-up jobs.
