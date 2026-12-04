@@ -265,8 +265,10 @@ namespace RizzAmd
             else
             {
                 _values["VICTORY_FSR_PC"] = "0";
+                _values["VICTORY_FSR_4K"] = "";
                 _values["VICTORY_UPSCALER"] = "";
                 _values["VICTORY_FFX_SCALE"] = "";
+                _values["VICTORY_FIDELITYFX_DIR"] = "";
             }
 
             try
