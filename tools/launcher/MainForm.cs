@@ -352,6 +352,8 @@ namespace RizzAmd
 
             RzButton apply = new RzButton("Apply auto configuration", BtnStyle.Accent, 220, 38);
             apply.Click += delegate { ApplyAutoConfig(); };
+            RzButton maxFps = new RzButton("Max FPS (no stutter)", BtnStyle.Secondary, 200, 38);
+            maxFps.Click += delegate { ApplyMaxFpsPlan(); };
             RzButton rescan = new RzButton("Re-scan", BtnStyle.Ghost, 110, 38);
             rescan.Click += delegate
             {
@@ -361,7 +363,7 @@ namespace RizzAmd
             };
             AddTextCard("Auto configuration",
                 "Recommended: " + plan.Title + "\r\n" + plan.SummaryText(), Theme.Text,
-                new RzButton[] { apply, rescan }, 0);
+                new RzButton[] { apply, maxFps, rescan }, 0);
 
             List<Row> rows = new List<Row>();
             rows.Add(InfoRow("Processor", _hw.CpuName + "  \u00b7  " + _hw.PhysicalCores + "C / " + _hw.LogicalCores + "T"));
@@ -428,6 +430,39 @@ namespace RizzAmd
             SetStatus("Auto applied: " + plan.Title + " \u2014 press Launch or Save", Theme.Success);
         }
 
+        private void SetOutput(string mode, string scale)
+        {
+            _values["VICTORY_OUTPUT"] = mode;
+            _values["VICTORY_RENDER_SCALE"] = scale;
+            _values["VICTORY_UPSCALER"] = "7";
+            RebuildPage();
+            SetStatus("Output " + mode + " at render scale " + scale + " with FidelityFX upscaling", Theme.Success);
+        }
+
+        private void ApplyMaxFpsPlan()
+        {
+            PresetDef boost = null;
+            foreach (PresetDef d in Catalog.Presets()) if (d.Key == "boost") boost = d;
+            if (boost == null) return;
+            foreach (KeyValuePair<string, string> kv in boost.Values) _values[kv.Key] = kv.Value;
+
+            int cores = _hw.PhysicalCores > 0 ? _hw.PhysicalCores : Math.Max(2, _hw.LogicalCores / 2);
+            _values["VICTORY_THIN_THREADS"] = Math.Max(3, Math.Min(8, cores - 1)).ToString();
+            _values["VICTORY_OUTPUT"] = "1920x1080";
+            _values["VICTORY_RENDER_SCALE"] = "0.7";
+            _values["VICTORY_UPSCALER"] = "7";
+            _values["VICTORY_TEXTURE_MAX"] = "2048";
+            _values["VICTORY_TEXTURE_LOOK_MS"] = "800";
+            _values["VICTORY_KEEP_SHOWN"] = "3";
+            _values["VICTORY_TEXTURE_AWAY_MS"] = "15000";
+            _values["VICTORY_INPLACE"] = "3";
+            _values["VICTORY_WINDOW_KB"] = "64";
+            _values["VICTORY_TEXTURE_FILL"] = "1";
+            _values["RIZZ_FRAMEGEN"] = "0";
+            _values["RIZZ_PROFILE"] = "custom";
+            RebuildPage();
+            SetStatus("Max FPS plan applied: 1080p, 0.7 render scale, tight budgets, filler textures on", Theme.Success);
+        }
         private void BuildGamePage()
         {
             List<Row> rows = new List<Row>();
@@ -484,6 +519,16 @@ namespace RizzAmd
             rows.Add(RowOf("VICTORY_OUTPUT"));
             rows.Add(RowOf("VICTORY_RENDER_SCALE"));
             AddCard("Resolution & scaling", rows);
+
+            RzButton out1080 = new RzButton("1080p native", BtnStyle.Secondary, 130, 34);
+            out1080.Click += delegate { SetOutput("1920x1080", "1.0"); };
+            RzButton out1440 = new RzButton("1440p + FSR 0.85", BtnStyle.Ghost, 150, 34);
+            out1440.Click += delegate { SetOutput("2560x1440", "0.85"); };
+            RzButton out2160 = new RzButton("4K + FSR 0.5", BtnStyle.Ghost, 130, 34);
+            out2160.Click += delegate { SetOutput("3840x2160", "0.5"); };
+            AddTextCard("Resolution presets",
+                "Output resolution and render scale are independent: pick an output mode here, then fine-tune render scale above.",
+                Theme.Text, new RzButton[] { out1080, out1440, out2160 }, 0);
 
             rows = new List<Row>();
             rows.Add(RowOf("VICTORY_ALLOW_TEARING"));
