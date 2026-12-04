@@ -2,15 +2,17 @@
 
 **RIZZ AMD is an open-source Win64 (PE32+) and Direct3D 12 compatibility runtime with a graphical launcher**, tuned for real-world performance on everyday hardware: 6-core CPUs, 16 GB RAM, and AMD Radeon RDNA2+ graphics. You supply your own target executable and content.
 
-The package ships a fully rebranded **RIZZ AMD launcher** (`rizz-amd.exe`) with every runtime knob exposed, three one-click presets, shader warm-up, checksum verification and maintenance tools.
+The package ships **two launchers in one executable**: a one-screen `rizz-amd.exe` (console profile, output resolution, FSR, frame generation, shader warm-up, save import, Launch) and the full launcher with every runtime knob, presets and diagnostics, opened with `rizz-amd.exe --classic`.
 
-![RIZZ AMD launcher](docs/screenshots/launcher.png)
+![RIZZ AMD one-screen launcher](docs/screenshots/launcher-simple.png)
+
+![RIZZ AMD full launcher](docs/screenshots/launcher.png)
 
 ## What is in the box
 
 | File | Purpose |
 |---|---|
-| `rizz-amd.exe` | Graphical launcher — all options, presets, warm-up, tools |
+| `rizz-amd.exe` | Launcher — simple one-screen mode by default, full mode with `--classic` |
 | `rizz-amd.bat` | Scriptable bootstrap and CLI entry point (the launcher uses it too) |
 | `RIZZ_AMD.exe` | Wave 14 / Stage 3.8 runtime with bundled Agility SDK 1.620.2 |
 | `warm_shaders.bat` | Pre-compiles the pipelines in use into the shader cache |
@@ -33,9 +35,27 @@ The package ships a fully rebranded **RIZZ AMD launcher** (`rizz-amd.exe`) with 
 4. Pick a preset, adjust anything you like, then press **Launch**.
 5. Optional: press **Warm Shaders** once before your first run — the first launch otherwise compiles PSO shaders for 1–3 minutes.
 
+## FSR4 in this runtime
+
+The title's own Xbox FidelityFX DLL (`amd_fidelityfx_upscaler_xbox.dll`) only contains fixed-resolution Quality tables, so FSR4 fails with `received 960x540` or `maxUpscaleSize ... received 1280x720`. The launcher's **Upscaling** mode therefore sets the only combination that works:
+
+```
+RIZZ_CONSOLE=series-x
+VICTORY_OUTPUT=1920x1080
+VICTORY_FSR_PC=1
+VICTORY_FSR_4K=quality
+VICTORY_FFX_SCALE=0.6667
+VICTORY_FIDELITYFX_DIR=<package>\fidelityfx
+VICTORY_COMPILER_GUARD=1
+```
+
+`VICTORY_FIDELITYFX_DIR` must point at the bundled DX12 FidelityFX DLLs; the Xbox variant in the game folder cannot do full-range upscaling. Without FSR the launcher runs native 1080p/720p and does not touch the upscaler.
+
+If the AMD shader compiler itself fails, **AMD compiler DLL...** installs a chosen `amdxc64.dll` next to the launcher (it is loaded before the system copy) with a timestamped backup.
+
 ## The launcher
 
-Every setting the runtime reads is available in the UI and persisted to disk, so you can tune the game exactly the way you want before it starts.
+The default window shows only the console profile, output resolution, FSR, frame generation, Warm shaders, Import save and Launch. Everything else lives in the full launcher (`--classic`), where every setting the runtime reads is available and persisted to disk.
 
 - **My PC** — detects your CPU, GPU, VRAM, RAM, pagefile and Windows build, then **Auto configuration** picks the profile, worker counts and budgets for this exact machine.
 - **Game & Launch** — target executable, extra command-line arguments, an engine binary override (`RIZZ_RUNTIME`) for newer fork runtimes, intro skip, optional status overlay (live FG/FPS strip while playing), shader warm-up jobs.
