@@ -1353,8 +1353,7 @@ namespace RizzAmd
                 string file = SaveArchive.Export(_root, DateTime.Now.ToString("yyyyMMdd-HHmmss"));
                 Log("exported save: " + file);
                 SetStatus("Save exported: " + Path.GetFileName(file), Theme.Success);
-                try { Process.Start("explorer.exe", "/select,\"" + file + "\""); }
-                catch { }
+                ShellOpen(Path.GetDirectoryName(file));
             }
             catch (Exception ex)
             {
@@ -1447,13 +1446,34 @@ namespace RizzAmd
             }
         }
 
+        private void ShellOpen(string path)
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo();
+                psi.FileName = path;
+                psi.UseShellExecute = true;
+                Process.Start(psi);
+            }
+            catch
+            {
+                try
+                {
+                    ProcessStartInfo cmd = new ProcessStartInfo("cmd.exe", "/c start \"\" \"" + path + "\"");
+                    cmd.UseShellExecute = false;
+                    cmd.CreateNoWindow = true;
+                    Process.Start(cmd);
+                }
+                catch { }
+            }
+        }
         private void OpenSaveFolder()
         {
             try
             {
                 string dir = SaveArchive.SavesRoot(_root);
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                Process.Start("explorer.exe", dir);
+                ShellOpen(dir);
                 SetStatus("Opened save folder: " + dir, Theme.Dim);
             }
             catch (Exception ex)
@@ -1467,7 +1487,7 @@ namespace RizzAmd
             try
             {
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                Process.Start("explorer.exe", dir);
+                ShellOpen(dir);
                 SetStatus("Opened logs folder.", Theme.Dim);
             }
             catch (Exception ex) { SetStatus("Could not open logs: " + ex.Message, Theme.Danger); }
@@ -1477,7 +1497,7 @@ namespace RizzAmd
         {
             try
             {
-                Process.Start("explorer.exe", _root);
+                ShellOpen(_root);
                 SetStatus("Opened the launch folder.", Theme.Dim);
             }
             catch (Exception ex) { SetStatus("Could not open the folder: " + ex.Message, Theme.Danger); }
@@ -1489,7 +1509,7 @@ namespace RizzAmd
             if (!File.Exists(path)) { SetStatus("README.md not found.", Theme.Danger); return; }
             try
             {
-                Process.Start(path);
+                ShellOpen(path);
                 SetStatus("Opened README.md.", Theme.Dim);
             }
             catch (Exception ex) { SetStatus("Could not open README: " + ex.Message, Theme.Danger); }
