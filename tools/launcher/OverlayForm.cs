@@ -85,7 +85,7 @@ namespace RizzAmd
             else if (_position == "inside-hud")
             {
                 x = wa.Right - Width - 8;
-                y = wa.Top + 322;
+                y = wa.Top + 330;
             }
             else if (_position == "under-hud")
             {
