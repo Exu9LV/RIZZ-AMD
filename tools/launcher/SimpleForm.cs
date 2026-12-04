@@ -22,6 +22,7 @@ namespace RizzAmd
         private readonly CheckBox _fsr;
         private readonly ComboBox _fsrScale;
         private readonly CheckBox _fg;
+        private readonly CheckBox _rt;
         private readonly Label _status;
         private readonly Label _game;
 
@@ -37,7 +38,7 @@ namespace RizzAmd
             _gameExe = gameExe;
 
             Text = "RIZZ AMD";
-            ClientSize = new Size(600, 500);
+            ClientSize = new Size(600, 540);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -74,7 +75,7 @@ namespace RizzAmd
 
             AddLabel("Upscaling", 22, 168);
             _fsr = new CheckBox();
-            _fsr.Text = "FidelityFX (FSR) - may crash this runtime";
+            _fsr.Text = "FidelityFX upscaling (FSR 3.1 on RDNA2)";
             _fsr.AutoSize = true;
             _fsr.ForeColor = Theme.Muted;
             _fsr.BackColor = Theme.Bg;
@@ -100,13 +101,23 @@ namespace RizzAmd
             _fg.Checked = ConfigStore.Get(_values, "RIZZ_FRAMEGEN") == "1";
             Controls.Add(_fg);
 
+            AddLabel("Ray tracing", 22, 266);
+            _rt = new CheckBox();
+            _rt.Text = "Build the ray-tracing structure (off = faster, console look)";
+            _rt.AutoSize = true;
+            _rt.ForeColor = Theme.Muted;
+            _rt.BackColor = Theme.Bg;
+            _rt.Location = new Point(170, 264);
+            _rt.Checked = ConfigStore.Get(_values, "VICTORY_BVH_BUILDER") == "1";
+            Controls.Add(_rt);
+
             _game = new Label();
             _game.Text = _gameExe.Length > 0 ? "Game: " + _gameExe : "Game path not set - open the classic launcher (--classic).";
             _game.ForeColor = _gameExe.Length > 0 ? Theme.Dim : Theme.Warn;
             _game.BackColor = Theme.Bg;
             _game.AutoSize = false;
             _game.AutoEllipsis = true;
-            _game.Location = new Point(22, 274);
+            _game.Location = new Point(22, 306);
             _game.Size = new Size(556, 18);
             Controls.Add(_game);
 
@@ -115,23 +126,23 @@ namespace RizzAmd
             _status.ForeColor = Theme.Dim;
             _status.BackColor = Theme.Bg;
             _status.AutoSize = false;
-            _status.Location = new Point(22, 298);
+            _status.Location = new Point(22, 330);
             _status.Size = new Size(556, 18);
             Controls.Add(_status);
 
-            Button warm = MakeButton("Warm shaders", 22, 326, 170);
+            Button warm = MakeButton("Warm shaders", 22, 358, 170);
             warm.Click += delegate { Warm(); };
             Controls.Add(warm);
 
-            Button import = MakeButton("Import save (ZIP)", 202, 326, 170);
+            Button import = MakeButton("Import save (ZIP)", 202, 358, 170);
             import.Click += delegate { ImportSave(); };
             Controls.Add(import);
 
-            Button save = MakeButton("Save", 382, 326, 90);
+            Button save = MakeButton("Save", 382, 358, 90);
             save.Click += delegate { if (SaveSettings()) SetStatus("Saved.", Theme.Success); };
             Controls.Add(save);
 
-            Button compiler = MakeButton("AMD compiler DLL...", 22, 366, 190);
+            Button compiler = MakeButton("AMD compiler DLL...", 22, 398, 190);
             compiler.Click += delegate { InstallCompilerDll(); };
             Controls.Add(compiler);
 
@@ -140,11 +151,11 @@ namespace RizzAmd
             compilerHint.ForeColor = Theme.Dim;
             compilerHint.BackColor = Theme.Bg;
             compilerHint.AutoSize = false;
-            compilerHint.Location = new Point(222, 366);
+            compilerHint.Location = new Point(222, 398);
             compilerHint.Size = new Size(356, 34);
             Controls.Add(compilerHint);
 
-            Button launch = MakeButton("Launch", 22, 420, 550);
+            Button launch = MakeButton("Launch", 22, 452, 550);
             launch.Height = 44;
             launch.BackColor = Theme.Accent;
             launch.ForeColor = Color.White;
@@ -237,6 +248,7 @@ namespace RizzAmd
             _values["VICTORY_SUBMIT_FRAMES"] = _fg.Checked ? "1" : "2";
             _values["RIZZ_FRAMEGEN"] = _fg.Checked ? "1" : "0";
             _values["RIZZ_PROFILE"] = "custom";
+            _values["VICTORY_BVH_BUILDER"] = _rt.Checked ? "1" : "0";
 
             if (_fsr.Checked)
             {
@@ -244,7 +256,7 @@ namespace RizzAmd
                 _values["RIZZ_CONSOLE"] = "series-x";
                 _values["VICTORY_OUTPUT"] = "1920x1080";
                 _values["VICTORY_FSR_PC"] = "1";
-                _values["VICTORY_FSR_4K"] = "quality";
+                _values["VICTORY_FSR_4K"] = "";
                 _values["VICTORY_UPSCALER"] = "7";
                 _values["VICTORY_FFX_SCALE"] = "0.6667";
                 _values["VICTORY_FIDELITYFX_DIR"] = Path.Combine(_root, "fidelityfx");

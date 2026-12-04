@@ -189,6 +189,7 @@ namespace RizzAmd
             Num("VICTORY_KEEP_SHOWN", "quality", "Keep shown", "Extra frames a texture stays visible after use.", "2", 0, 16, 1, "f");
             Num("VICTORY_TEXTURE_AWAY_MS", "quality", "Texture away timeout", "How long an unused texture stays resident.", "10000", 0, 60000, 100, "ms");
             Tog("VICTORY_TEXTURE_NO_WAIT", "quality", "Never wait for textures", "Skips blocking when a texture is not ready.", "1");
+            Tri("VICTORY_BVH_BUILDER", "quality", "Ray tracing (BVH builder)", "Builds the ray-tracing structure; off is faster and matches the console look without RT.");
             Tog("VICTORY_TEXTURE_FILL", "quality", "Fill first-use textures", "Fills a texture on first use instead of leaving it empty (fixes black surfaces and garbled UI text).", "1");
             TxtAuto("VICTORY_TEXTURE_MAX", "quality", "Texture size cap", "Largest texture level in pixels; empty = engine default. Try 2048 or 1024 to save VRAM.");
             Tri("VICTORY_TEXTURE_STORE", "quality", "Keep larger mips", "Keeps larger texture levels from earlier runs, so they are not re-uploaded.");
