@@ -8,8 +8,8 @@ using System.Windows.Forms;
 namespace RizzAmd
 {
     /// <summary>
-    /// Minimal launcher: console model, output size, FSR and frame generation, nothing else.
-    /// It writes the same config files the batch file reads and starts the game.
+    /// Minimal launcher: console model, output size, FSR, frame generation, shader warm-up
+    /// and save import. It writes the same config files the batch file reads.
     /// </summary>
     internal sealed class SimpleForm : Form
     {
@@ -20,8 +20,12 @@ namespace RizzAmd
         private readonly ComboBox _console;
         private readonly ComboBox _output;
         private readonly CheckBox _fsr;
+        private readonly ComboBox _fsrScale;
         private readonly CheckBox _fg;
         private readonly Label _status;
+        private readonly Label _game;
+
+        private static readonly string[] Outputs = { "1280x720", "1920x1080", "2560x1440", "3840x2160" };
 
         public SimpleForm()
         {
@@ -33,7 +37,7 @@ namespace RizzAmd
             _gameExe = gameExe;
 
             Text = "RIZZ AMD";
-            ClientSize = new Size(560, 340);
+            ClientSize = new Size(600, 452);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -47,67 +51,93 @@ namespace RizzAmd
             title.ForeColor = Theme.Text;
             title.BackColor = Theme.Bg;
             title.AutoSize = true;
-            title.Location = new Point(22, 16);
+            title.Location = new Point(22, 14);
             Controls.Add(title);
 
             Label sub = new Label();
-            sub.Text = "Pick the console profile and press Launch.";
+            sub.Text = "Console profile, output, upscaling and frame generation.";
             sub.Font = Theme.Small;
             sub.ForeColor = Theme.Muted;
             sub.BackColor = Theme.Bg;
             sub.AutoSize = true;
-            sub.Location = new Point(24, 50);
+            sub.Location = new Point(24, 48);
             Controls.Add(sub);
 
-            AddLabel("Console", 22, 92);
-            _console = AddCombo(160, 88, new string[] { "Series S (Lockhart)", "Series X (Anaconda)" });
+            AddLabel("Console", 22, 88);
+            _console = AddCombo(170, 84, new string[] { "Series S (Lockhart)", "Series X (Anaconda)" }, 250);
             _console.SelectedIndex = ConfigStore.Get(_values, "RIZZ_CONSOLE") == "series-x" ? 1 : 0;
             _console.SelectedIndexChanged += delegate { ApplyConsoleDefaults(); };
 
-            AddLabel("Output resolution", 22, 132);
-            _output = AddCombo(160, 128, new string[] { "1280x720", "1920x1080", "2560x1440", "3840x2160" });
+            AddLabel("Output resolution", 22, 128);
+            _output = AddCombo(170, 124, Outputs, 250);
             SelectOutput(ConfigStore.Get(_values, "VICTORY_OUTPUT"));
 
-            AddLabel("Upscaling", 22, 172);
+            AddLabel("Upscaling", 22, 168);
             _fsr = new CheckBox();
             _fsr.Text = "FidelityFX (FSR) - may crash this runtime";
             _fsr.AutoSize = true;
             _fsr.ForeColor = Theme.Muted;
             _fsr.BackColor = Theme.Bg;
-            _fsr.Location = new Point(160, 170);
+            _fsr.Location = new Point(170, 166);
             _fsr.Checked = ConfigStore.Get(_values, "VICTORY_FSR_PC") == "1";
             Controls.Add(_fsr);
 
-            AddLabel("Frame generation", 22, 202);
+            AddLabel("FSR scale", 22, 200);
+            _fsrScale = AddCombo(170, 196, new string[] { "1.0 (native)", "0.6667 (1.5x)", "0.5 (2x, FSR4 rejects)" }, 250);
+            string scale = ConfigStore.Get(_values, "VICTORY_FFX_SCALE");
+            if (scale == "0.5") _fsrScale.SelectedIndex = 2;
+            else if (scale == "0.6667" || scale == "0.666") _fsrScale.SelectedIndex = 1;
+            else _fsrScale.SelectedIndex = 0;
+
+            AddLabel("Frame generation", 22, 238);
             _fg = new CheckBox();
             _fg.Text = "FSR frame generation 2x (requires upscaling)";
             _fg.AutoSize = true;
             _fg.ForeColor = Theme.Muted;
             _fg.BackColor = Theme.Bg;
-            _fg.Location = new Point(160, 200);
+            _fg.Location = new Point(170, 236);
             _fg.Checked = ConfigStore.Get(_values, "RIZZ_FRAMEGEN") == "1";
             Controls.Add(_fg);
+
+            _game = new Label();
+            _game.Text = _gameExe.Length > 0 ? "Game: " + _gameExe : "Game path not set - open the classic launcher (--classic).";
+            _game.ForeColor = _gameExe.Length > 0 ? Theme.Dim : Theme.Warn;
+            _game.BackColor = Theme.Bg;
+            _game.AutoSize = false;
+            _game.AutoEllipsis = true;
+            _game.Location = new Point(22, 274);
+            _game.Size = new Size(556, 18);
+            Controls.Add(_game);
 
             _status = new Label();
             _status.Text = "";
             _status.ForeColor = Theme.Dim;
             _status.BackColor = Theme.Bg;
             _status.AutoSize = false;
-            _status.Location = new Point(22, 268);
-            _status.Size = new Size(516, 20);
+            _status.Location = new Point(22, 298);
+            _status.Size = new Size(556, 18);
             Controls.Add(_status);
 
-            Button save = MakeButton("Save", 240, 296, 96);
-            save.Click += delegate { SaveSettings(); SetStatus("Saved.", Theme.Success); };
+            Button warm = MakeButton("Warm shaders", 22, 326, 170);
+            warm.Click += delegate { Warm(); };
+            Controls.Add(warm);
+
+            Button import = MakeButton("Import save (ZIP)", 202, 326, 170);
+            import.Click += delegate { ImportSave(); };
+            Controls.Add(import);
+
+            Button save = MakeButton("Save", 382, 326, 90);
+            save.Click += delegate { if (SaveSettings()) SetStatus("Saved.", Theme.Success); };
             Controls.Add(save);
 
-            Button launch = MakeButton("Launch", 346, 296, 192);
+            Button launch = MakeButton("Launch", 22, 372, 550);
+            launch.Height = 44;
             launch.BackColor = Theme.Accent;
             launch.ForeColor = Color.White;
             launch.Click += delegate { Launch(); };
             Controls.Add(launch);
 
-            SetStatus(_gameExe.Length > 0 ? "Game: " + _gameExe : "Game path is not set - use Game & Launch in the classic launcher.", _gameExe.Length > 0 ? Theme.Dim : Theme.Warn);
+            SetStatus(_gameExe.Length > 0 ? "Ready." : "Set the game path in the classic launcher first.", _gameExe.Length > 0 ? Theme.Dim : Theme.Warn);
         }
 
         private void AddLabel(string text, int x, int y)
@@ -121,7 +151,7 @@ namespace RizzAmd
             Controls.Add(label);
         }
 
-        private ComboBox AddCombo(int x, int y, string[] items)
+        private ComboBox AddCombo(int x, int y, string[] items, int width)
         {
             ComboBox box = new ComboBox();
             box.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -130,7 +160,7 @@ namespace RizzAmd
             box.ForeColor = Theme.Text;
             box.Items.AddRange(items);
             box.Location = new Point(x, y);
-            box.Width = 220;
+            box.Width = width;
             Controls.Add(box);
             return box;
         }
@@ -150,17 +180,13 @@ namespace RizzAmd
 
         private void SelectOutput(string mode)
         {
-            int index = 1;
-            if (mode == "1280x720") index = 0;
-            else if (mode == "2560x1440") index = 2;
-            else if (mode == "3840x2160") index = 3;
-            _output.SelectedIndex = index;
+            int index = Array.IndexOf(Outputs, mode);
+            _output.SelectedIndex = index >= 0 ? index : 1;
         }
 
         private void ApplyConsoleDefaults()
         {
-            if (_console.SelectedIndex == 1) SelectOutput("3840x2160");
-            else SelectOutput("1920x1080");
+            SelectOutput(_console.SelectedIndex == 1 ? "3840x2160" : "1920x1080");
         }
 
         private void SetStatus(string text, Color color)
@@ -169,7 +195,14 @@ namespace RizzAmd
             _status.ForeColor = color;
         }
 
-        private void SaveSettings()
+        private string FsrScaleValue()
+        {
+            if (_fsrScale.SelectedIndex == 2) return "0.5";
+            if (_fsrScale.SelectedIndex == 1) return "0.6667";
+            return "1.0";
+        }
+
+        private bool SaveSettings()
         {
             _values["RIZZ_CONSOLE"] = _console.SelectedIndex == 1 ? "series-x" : "series-s";
             _values["VICTORY_OUTPUT"] = Convert.ToString(_output.SelectedItem);
@@ -177,12 +210,13 @@ namespace RizzAmd
             _values["VICTORY_FRAMEGEN_AHEAD"] = _fg.Checked ? "0" : "1";
             _values["VICTORY_SUBMIT_FRAMES"] = _fg.Checked ? "1" : "2";
             _values["RIZZ_FRAMEGEN"] = _fg.Checked ? "1" : "0";
+            _values["RIZZ_PROFILE"] = "custom";
 
             if (_fsr.Checked)
             {
                 _values["VICTORY_FSR_PC"] = "1";
                 _values["VICTORY_UPSCALER"] = "7";
-                _values["VICTORY_FFX_SCALE"] = "0.6667";
+                _values["VICTORY_FFX_SCALE"] = FsrScaleValue();
             }
             else
             {
@@ -191,8 +225,77 @@ namespace RizzAmd
                 _values["VICTORY_FFX_SCALE"] = "";
             }
 
-            ConfigStore.SaveGame(_root, _gameExe);
-            ConfigStore.SaveSettings(_root, _values);
+            try
+            {
+                ConfigStore.SaveGame(_root, _gameExe);
+                ConfigStore.SaveSettings(_root, _values);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Save failed: " + ex.Message, Theme.Danger);
+                return false;
+            }
+        }
+
+        private void Warm()
+        {
+            if (!SaveSettings()) return;
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("cmd.exe",
+                    "/c \"\"" + Path.Combine(_root, "rizz-amd.bat") + "\" --warm --no-pause --no-gui\"");
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                psi.WorkingDirectory = _root;
+                Process.Start(psi);
+                SetStatus("Warming shaders in the background - this can take a while.", Theme.Warn);
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Warm-up failed: " + ex.Message, Theme.Danger);
+            }
+        }
+
+        private void ImportSave()
+        {
+            if (Process.GetProcessesByName("RIZZ_AMD").Length > 0)
+            {
+                MessageBox.Show(this, "Close the game before importing a save.", "Import save",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            using (OpenFileDialog dlg = new OpenFileDialog())
+            {
+                dlg.Title = "Import save archive";
+                dlg.Filter = "Save archive (*.zip)|*.zip|All files (*.*)|*.*";
+                string downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+                dlg.InitialDirectory = Directory.Exists(downloads) ? downloads : _root;
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+
+                try
+                {
+                    int files;
+                    if (SaveArchive.HasSaves(_root))
+                    {
+                        SaveArchive.Export(_root, "before-import-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                        files = SaveArchive.Import(_root, dlg.FileName);
+                    }
+                    else
+                    {
+                        files = SaveArchive.Import(_root, dlg.FileName);
+                    }
+                    SetStatus("Save imported: " + files + " files.", Theme.Success);
+                    MessageBox.Show(this, "Imported " + files + " file(s) into\r\n" + SaveArchive.SavesRoot(_root),
+                        "Import save", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    SetStatus("Import failed: " + ex.Message, Theme.Danger);
+                    MessageBox.Show(this, "Import failed:\r\n\r\n" + ex.Message, "Import save",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
         }
 
         private void Launch()
@@ -202,12 +305,11 @@ namespace RizzAmd
                 SetStatus("Game path is not set. Open the classic launcher (--classic) and pick it.", Theme.Danger);
                 return;
             }
-            SaveSettings();
+            if (!SaveSettings()) return;
             try
             {
-                string bat = Path.Combine(_root, "rizz-amd.bat");
                 ProcessStartInfo psi = new ProcessStartInfo("cmd.exe",
-                    "/c \"\"" + bat + "\" --no-gui --no-pause --no-wait\"");
+                    "/c \"\"" + Path.Combine(_root, "rizz-amd.bat") + "\" --no-gui --no-pause --no-wait\"");
                 psi.UseShellExecute = false;
                 psi.CreateNoWindow = true;
                 psi.WorkingDirectory = _root;
