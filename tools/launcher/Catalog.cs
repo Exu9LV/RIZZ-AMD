@@ -327,6 +327,29 @@ namespace RizzAmd
             return d;
         }
 
+        private static Dictionary<string, string> MakeBalanced()
+        {
+            Dictionary<string, string> d = MakeMain(false);
+            d["RIZZ_PROFILE"] = "balanced";
+            d["RIZZ_CONSOLE"] = "series-x";
+            d["RIZZ_FRAMEGEN"] = "0";
+            d["VICTORY_FIDELITYFX_FRAMEGEN"] = "0";
+            d["VICTORY_SUBMIT_FRAMES"] = "2";
+            d["VICTORY_OUTPUT"] = "1920x1080";
+            d["VICTORY_RENDER_SCALE"] = "0.85";
+            d["VICTORY_UPSCALER"] = "7";
+            d["VICTORY_TEXTURE_MAX"] = "2048";
+            d["VICTORY_TEXTURE_LOOK_MS"] = "1000";
+            d["VICTORY_KEEP_SHOWN"] = "3";
+            d["VICTORY_TEXTURE_AWAY_MS"] = "20000";
+            d["VICTORY_INPLACE"] = "3";
+            d["VICTORY_WINDOW_KB"] = "128";
+            d["VICTORY_SEGMENT_TIGHT"] = "92";
+            d["VICTORY_ALLOW_TEARING"] = "1";
+            d["VICTORY_VSYNC"] = "0";
+            d["VICTORY_THIN_THREADS"] = "5";
+            return d;
+        }
         private static Dictionary<string, string> MakeBoost()
         {
             Dictionary<string, string> d = MakeSafe();
@@ -389,6 +412,7 @@ namespace RizzAmd
             p.Add(new PresetDef { Key = "main-fg", Chip = "Main \u00b7 FG 2x", Title = "Main \u2014 frame generation", Values = MakeMain(true) });
             p.Add(new PresetDef { Key = "safe", Chip = "Safe \u00b7 8\u201312 GB", Title = "Safe mode \u2014 8\u201312 GB VRAM", Values = MakeSafe() });
             p.Add(new PresetDef { Key = "boost", Chip = "Boost FPS", Title = "Boost \u2014 low FPS rescue", Values = MakeBoost() });
+            p.Add(new PresetDef { Key = "balanced", Chip = "Balanced", Title = "Balanced \u2014 quality and FPS", Values = MakeBalanced() });
             return p;
         }
 

@@ -133,7 +133,7 @@ namespace RizzAmd
             };
             Controls.Add(_header);
 
-            int chipW = 108;
+            int chipW = 96;
             int gap = 8;
             List<PresetDef> presetList = Catalog.Presets();
             int chipStart = ContentW - 22 - (presetList.Count * chipW + (presetList.Count - 1) * gap);
@@ -859,6 +859,7 @@ namespace RizzAmd
             rows.Add(ButtonRow("Export save (ZIP)", "Packs data\\ into saves-backup\\rizz-save-<date>.zip.", "Export ZIP", BtnStyle.Secondary, delegate { ExportSave(); }));
             rows.Add(ButtonRow("Import save (ZIP)", "Restores a ZIP exported here; the current save is backed up first.", "Import ZIP", BtnStyle.Ghost, delegate { ImportSave(); }));
             rows.Add(ButtonRow("16 GB pagefile helper", "Sets C:\\pagefile.sys to 16\u201332 GB. Needs administrator approval.", "Configure", BtnStyle.Ghost, delegate { PagefileHelper(); }));
+            rows.Add(ButtonRow("Open save folder", "data\\<title>\\saves \u2014 where the game keeps its saves.", "Open", BtnStyle.Ghost, delegate { OpenSaveFolder(); }));
             rows.Add(ButtonRow("Open logs folder", "Where last_run.log and bug reports are written.", "Open", BtnStyle.Ghost, delegate { OpenLogs(); }));
             rows.Add(ButtonRow("Open README", "Requirements, quick start and troubleshooting.", "Open", BtnStyle.Ghost, delegate { OpenReadme(); }));
             AddCard("Utilities", rows);
@@ -1446,6 +1447,20 @@ namespace RizzAmd
             }
         }
 
+        private void OpenSaveFolder()
+        {
+            try
+            {
+                string dir = SaveArchive.SavesRoot(_root);
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                Process.Start("explorer.exe", dir);
+                SetStatus("Opened save folder: " + dir, Theme.Dim);
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Could not open the save folder: " + ex.Message, Theme.Danger);
+            }
+        }
         private void OpenLogs()
         {
             string dir = Path.Combine(_root, "logs");

@@ -80,6 +80,7 @@ A console shares one pool between CPU and GPU. A PC does not: the title's memory
 | **Main · Native** | Stage 3.8 defaults for 12–16 GB VRAM, frame generation off, lowest latency. |
 | **Main · FG 2x** | Same profile with FSR 3.1.6 HUD-less frame generation 2x and single-frame submission pacing. |
 | **Safe · 8–12 GB** | Tight VRAM budgets, `VICTORY_FILE_PHYSICAL=1`, VSync on, frame generation off for 8–12 GB cards. |
+| **Balanced** | 1080p output, 0.85 render scale with FidelityFX upscaling, texture cap 2048, longer texture look-ahead and in-place memory - the quality/FPS middle ground for 12 GB cards. |
 | **Boost FPS** | Low-FPS rescue: Safe budgets with 80 % segment tightness and 40/65 % texture caps, in-place memory (`VICTORY_INPLACE=3`), 64 KiB copy windows, Series S console model and FidelityFX upscaling at 0.7 render scale. |
 
 Presets are starting points: every value they set can be changed afterwards, and the active preset is highlighted only while all of its values still match.
