@@ -127,7 +127,7 @@ namespace RizzAmd
             Tog("VICTORY_KBM_PC", "controls", "PC keyboard & mouse", "Translates the keyboard into the gamepad the title expects.", "1");
             TxtAuto("VICTORY_MOUSE_SENS", "controls", "Mouse sensitivity", "Look multiplier; empty = engine default (try 0.5 to 2.0).");
             Tri("VICTORY_MOUSE_INVERT_Y", "controls", "Invert mouse Y", "Flips vertical look.");
-            Tog("RIZZ_OVERLAY", "game", "Status overlay", "Small strip with FG / FSR status while the game runs.", "1");
+            Tog("RIZZ_OVERLAY", "game", "Status overlay", "Small FG / FPS strip attached to the game window (off by default).", "0");
             Sel("RIZZ_OVERLAY_POS", "game", "Overlay position", "Inside the HUD puts the strip in the telemetry panel itself; under the HUD sits right below it.", "inside-hud",
                 new string[] { "inside-hud", "under-hud", "top-left", "top-center" },
                 new string[] { "Inside the HUD", "Under the HUD", "Top left", "Top centre" });
@@ -137,6 +137,9 @@ namespace RizzAmd
 
             // ------------------------------------------------------------- display
             Tog("RIZZ_FRAMEGEN", "display", "Frame generation", "FSR 3.1.6 HUD-less 2x display FPS. Off = pure native, lowest latency.", "0");
+            Sel("RIZZ_WINDOW_MODE", "display", "Window mode", "Applied when the game starts: Borderless drops the frame, fullscreen covers the monitor.", "windowed",
+                new string[] { "windowed", "borderless-window", "borderless" },
+                new string[] { "Windowed", "Borderless", "Borderless fullscreen" });
             Tog("VICTORY_FRAMEGEN_EMA", "display", "Frame-time smoothing", "EMA pacing keeps generated frames evenly spaced.", "1");
             Tog("VICTORY_FRAMEGEN_AHEAD", "display", "Look-ahead submission", "Automatically set off while frame generation is enabled.", "1");
             Num("VICTORY_SUBMIT_FRAMES", "display", "Submitted frames", "2 = native pacing, 1 = smooth FG pacing. Auto-tuned with FG.", "2", 1, 3, 1, "fr");

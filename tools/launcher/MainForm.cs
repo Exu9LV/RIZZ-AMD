@@ -532,6 +532,17 @@ namespace RizzAmd
                 "Output resolution and render scale are independent: pick an output mode here, then fine-tune render scale above.",
                 Theme.Text, new RzButton[] { out1080, out1440, out2160 }, 0);
 
+            RzButton applyMode = new RzButton("Apply now", BtnStyle.Ghost, 130, 34);
+            applyMode.Click += delegate
+            {
+                string mode = Val("RIZZ_WINDOW_MODE");
+                bool ok = WindowMode.Apply(mode);
+                SetStatus(ok ? "Window mode applied: " + mode : "Game window not found - start the game first.", ok ? Theme.Success : Theme.Warn);
+            };
+            AddTextCard("Window mode",
+                "Windowed keeps the title bar, Borderless drops it, Borderless fullscreen covers the monitor. The saved mode is applied automatically at launch.",
+                Theme.Text, new RzButton[] { applyMode }, 0);
+
             rows = new List<Row>();
             rows.Add(RowOf("VICTORY_ALLOW_TEARING"));
             rows.Add(RowOf("VICTORY_VSYNC"));
@@ -1323,6 +1334,18 @@ namespace RizzAmd
                 psi.WorkingDirectory = _root;
                 Process.Start(psi);
                 StartOverlay();
+                string wmode = Val("RIZZ_WINDOW_MODE");
+                if (wmode.Length > 0 && wmode != "windowed")
+                {
+                    try
+                    {
+                        ProcessStartInfo wp = new ProcessStartInfo(Application.ExecutablePath, "--window " + wmode);
+                        wp.UseShellExecute = false;
+                        wp.CreateNoWindow = true;
+                        Process.Start(wp);
+                    }
+                    catch { }
+                }
                 SetStatus("Launching " + Path.GetFileName(_gameExe) + " \u2026", Theme.Success);
                 Timer t = new Timer();
                 t.Interval = 800;

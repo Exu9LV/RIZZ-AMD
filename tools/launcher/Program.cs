@@ -10,6 +10,18 @@ namespace RizzAmd
     internal static class Program
     {
         [STAThread]
+        private static void TryLog(string dir, string message)
+        {
+            try
+            {
+                string logs = Path.Combine(dir, "logs");
+                Directory.CreateDirectory(logs);
+                File.AppendAllText(Path.Combine(logs, "overlay.log"),
+                    DateTime.Now.ToString("s") + "  " + message + "\r\n");
+            }
+            catch { }
+        }
+
         private static void Main(string[] args)
         {
             try
@@ -25,6 +37,14 @@ namespace RizzAmd
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
 
+                if (args.Length > 0 && args[0] == "--window")
+                {
+                    string wmode = args.Length > 1 ? args[1] : "borderless";
+                    string wdir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+                    bool wok = WindowMode.ApplyWhenReady(wmode, 180);
+                    TryLog(wdir, "window mode " + wmode + ": " + (wok ? "applied" : "window not found"));
+                    return;
+                }
                 if (args.Length > 0 && args[0] == "--overlay")
                 {
                     string dir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
@@ -33,8 +53,21 @@ namespace RizzAmd
                     bool consoleExplicit;
                     ConfigStore.Load(dir, values, out gameExe, out customEnv, out consoleExplicit);
                     string overlayText = OverlayForm.Describe(values);
+                    TryLog(dir, "overlay start: fg=" + ConfigStore.Get(values, "RIZZ_FRAMEGEN") +
+                        " upscaler=" + ConfigStore.Get(values, "VICTORY_UPSCALER") +
+                        " scale=" + ConfigStore.Get(values, "VICTORY_RENDER_SCALE") +
+                        " pos=" + ConfigStore.Get(values, "RIZZ_OVERLAY_POS") +
+                        " text=" + (overlayText ?? "null"));
                     if (overlayText == null) return;
-                    Application.Run(new OverlayForm(overlayText, OverlayForm.FgConfigured(values), ConfigStore.Get(values, "RIZZ_OVERLAY_POS")));
+                    try
+                    {
+                        Application.Run(new OverlayForm(overlayText, OverlayForm.FgConfigured(values), ConfigStore.Get(values, "RIZZ_OVERLAY_POS")));
+                    }
+                    catch (Exception ex)
+                    {
+                        TryLog(dir, "overlay crashed: " + ex);
+                    }
+                    TryLog(dir, "overlay ended");
                     return;
                 }
 

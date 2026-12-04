@@ -3,22 +3,34 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace RizzAmd
 {
     /// <summary>
-    /// Compact badge under the engine HUD. While the game runs it reads the game window
-    /// title (the runtime writes "11 native 93.1 ms/frame ..." and "... / 22 FG ...") and
-    /// shows native FPS, generated FPS and frame time. It is click-through and closes
-    /// with the game.
+    /// Compact badge attached to the game window: it reads the runtime's window title
+    /// ("12 native / 23 FG 76.1 ms/frame ...") and draws native FPS, generated FPS and
+    /// frame time inside the telemetry panel's bottom-right corner. Click-through.
     /// </summary>
     internal sealed class OverlayForm : Form
     {
         private static readonly Regex NativeRx = new Regex(@"([\d.]+)\s+native", RegexOptions.Compiled);
         private static readonly Regex FgRx = new Regex(@"([\d.]+)\s+FG", RegexOptions.Compiled);
         private static readonly Regex MsRx = new Regex(@"([\d.]+)\s*ms/frame", RegexOptions.Compiled);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int Left, Top, Right, Bottom; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT { public int X, Y; }
+
+        [DllImport("user32.dll")]
+        private static extern bool GetClientRect(IntPtr hWnd, out RECT rect);
+
+        [DllImport("user32.dll")]
+        private static extern bool ClientToScreen(IntPtr hWnd, ref POINT point);
 
         private string _text;
         private readonly Timer _timer;
@@ -37,7 +49,7 @@ namespace RizzAmd
             TopMost = true;
             StartPosition = FormStartPosition.Manual;
             BackColor = Color.Black;
-            Opacity = 0.86;
+            Opacity = 0.88;
             Font = Theme.Small;
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
@@ -72,31 +84,71 @@ namespace RizzAmd
             PositionWindow();
         }
 
+        /// <summary>Places the strip inside the game window, in the telemetry panel's bottom-right.</summary>
         private void PositionWindow()
         {
-            Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+            int left;
+            int top;
+            int right;
+            int bottom;
+
+            Process game = FindGame();
+            IntPtr hwnd = IntPtr.Zero;
+            if (game != null)
+            {
+                try { hwnd = game.MainWindowHandle; }
+                catch { }
+            }
+
+            RECT client;
+            if (hwnd != IntPtr.Zero && GetClientRect(hwnd, out client) && client.Right > 0 && client.Bottom > 0)
+            {
+                POINT origin = new POINT();
+                origin.X = 0;
+                origin.Y = 0;
+                ClientToScreen(hwnd, ref origin);
+                left = origin.X;
+                top = origin.Y;
+                right = origin.X + client.Right;
+                bottom = origin.Y + client.Bottom;
+            }
+            else
+            {
+                Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+                left = wa.Left;
+                top = wa.Top;
+                right = wa.Right;
+                bottom = wa.Bottom;
+            }
+
             int x;
             int y;
             if (_position == "top-center")
             {
-                x = wa.Left + (wa.Width - Width) / 2;
-                y = wa.Top + 34;
+                x = left + (right - left - Width) / 2;
+                y = top + 8;
             }
-            else if (_position == "inside-hud")
+            else if (_position == "top-left")
             {
-                x = wa.Right - Width - 8;
-                y = wa.Top + 330;
+                x = left + 8;
+                y = top + 8;
             }
             else if (_position == "under-hud")
             {
-                x = wa.Right - Width - 10;
-                y = wa.Top + 348;
+                x = right - Width - 10;
+                y = top + 352;
             }
             else
             {
-                x = wa.Left + 8;
-                y = wa.Top + 34;
+                // inside the telemetry panel: bottom-right corner of the panel
+                x = right - Width - 10;
+                y = top + 326;
             }
+
+            if (x + Width > right - 4) x = right - Width - 4;
+            if (x < left + 4) x = left + 4;
+            if (y + Height > bottom - 4) y = bottom - Height - 4;
+            if (y < top + 4) y = top + 4;
             Location = new Point(x, y);
         }
 
@@ -129,6 +181,7 @@ namespace RizzAmd
                 return;
             }
             _sawGame = true;
+            PositionWindow();
 
             string title = "";
             try { title = game.MainWindowTitle ?? ""; }
