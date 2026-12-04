@@ -20,3 +20,7 @@ victory-revictory.exe
 # runtime shader cache
 /1/
 bat_out.txt
+
+# locally installed AMD shader compiler
+amdxc64.dll
+amdxc64.dll.*.bak
