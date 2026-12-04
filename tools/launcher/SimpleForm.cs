@@ -37,7 +37,7 @@ namespace RizzAmd
             _gameExe = gameExe;
 
             Text = "RIZZ AMD";
-            ClientSize = new Size(600, 452);
+            ClientSize = new Size(600, 500);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -131,7 +131,20 @@ namespace RizzAmd
             save.Click += delegate { if (SaveSettings()) SetStatus("Saved.", Theme.Success); };
             Controls.Add(save);
 
-            Button launch = MakeButton("Launch", 22, 372, 550);
+            Button compiler = MakeButton("AMD compiler DLL...", 22, 366, 190);
+            compiler.Click += delegate { InstallCompilerDll(); };
+            Controls.Add(compiler);
+
+            Label compilerHint = new Label();
+            compilerHint.Text = "Optional: install a specific amdxc64.dll next to the launcher (a copy there wins over the system one).";
+            compilerHint.ForeColor = Theme.Dim;
+            compilerHint.BackColor = Theme.Bg;
+            compilerHint.AutoSize = false;
+            compilerHint.Location = new Point(222, 366);
+            compilerHint.Size = new Size(356, 34);
+            Controls.Add(compilerHint);
+
+            Button launch = MakeButton("Launch", 22, 420, 550);
             launch.Height = 44;
             launch.BackColor = Theme.Accent;
             launch.ForeColor = Color.White;
@@ -313,6 +326,32 @@ namespace RizzAmd
                     SetStatus("Import failed: " + ex.Message, Theme.Danger);
                     MessageBox.Show(this, "Import failed:\r\n\r\n" + ex.Message, "Import save",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void InstallCompilerDll()
+        {
+            using (OpenFileDialog dlg = new OpenFileDialog())
+            {
+                dlg.Title = "Select amdxc64.dll to use with the game";
+                dlg.Filter = "AMD shader compiler (amdxc64.dll)|amdxc64.dll|DLL files (*.dll)|*.dll";
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+
+                try
+                {
+                    string target = Path.Combine(_root, "amdxc64.dll");
+                    if (File.Exists(target))
+                    {
+                        string backup = target + "." + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".bak";
+                        File.Copy(target, backup, true);
+                    }
+                    File.Copy(dlg.FileName, target, true);
+                    SetStatus("Installed " + Path.GetFileName(dlg.FileName) + " as the local amdxc64.dll.", Theme.Success);
+                }
+                catch (Exception ex)
+                {
+                    SetStatus("Install failed (close the game first): " + ex.Message, Theme.Danger);
                 }
             }
         }
