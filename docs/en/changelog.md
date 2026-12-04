@@ -4,6 +4,8 @@
 
 - **New launcher `rizz-amd.exe`** replaces the old WPF launcher: nine pages exposing every runtime knob (display, quality, pipelines, memory, threads, upload, advanced), live hardware preflight, and a custom-painted dark UI with no external runtime requirement (.NET Framework 4.8, built into Windows).
 - **My PC page** — reads CPU cores/threads, GPU, VRAM, RAM, free virtual memory, pagefile and Windows build, then one-click **Auto configuration** picks the profile, worker counts, warm-up jobs and segment tightness for that machine (personal toggles and the game path are preserved).
+- **Live FG readout** — the status overlay now reads the game window title every second and shows native FPS, generated FG FPS and frame time (`FG ON 2x · 11 → 22 FPS · 93 ms`); it still falls back to the configured mode before the game window exists.
+- **Resolution on the Display page** — output resolution (1080p / 1440p / 720p / 1664x936 / 4K or the title's own) and render scale are now also available on Display & Frame Gen.
 - **Save export/import as ZIP** — Tools now packs `data\` into `saves-backup\rizz-save-<date>.zip` and restores any such archive, backing up the current save first; unsafe archive paths are refused and the game must be closed.
 - **Lighting controls** — ambient shade, ray-traced ambient and ambient settle exposed on Rendering Quality, next to the existing scene/air/reflection multipliers; `VICTORY_TEXTURE_FILL` added as an Auto/On/Off switch for first-use textures (garbled UI text).
 - **Status overlay refined** — compact one-line badge under the HUD that appears only when frame generation or scaling is active.

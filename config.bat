@@ -1,8 +1,7 @@
 @echo off
 REM ============================================================================
-REM  RIZZ AMD - game target
-REM  Edit ONLY the two lines below to point at YOUR folder and YOUR executable,
-REM  or just start rizz-amd.exe and use Browse... (it rewrites this file).
+REM  RIZZ AMD - game target (written by the launcher)
+REM  You can edit GAME_DIR / GAME_EXE by hand; the launcher re-reads them.
 REM ============================================================================
 
 set "GAME_DIR=D:\Torrentz\GTA6"

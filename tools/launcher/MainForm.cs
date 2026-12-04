@@ -480,6 +480,11 @@ namespace RizzAmd
             AddCard("Frame generation", rows);
 
             rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_OUTPUT"));
+            rows.Add(RowOf("VICTORY_RENDER_SCALE"));
+            AddCard("Resolution & scaling", rows);
+
+            rows = new List<Row>();
             rows.Add(RowOf("VICTORY_ALLOW_TEARING"));
             rows.Add(RowOf("VICTORY_VSYNC"));
             rows.Add(RowOf("VICTORY_FRAME_INTERVAL_MS"));
