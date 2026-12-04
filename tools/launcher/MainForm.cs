@@ -455,6 +455,7 @@ namespace RizzAmd
             rows.Add(RowOf("VICTORY_SKIP_INTRO"));
             rows.Add(RowOf("VICTORY_KBM_PC"));
             rows.Add(RowOf("RIZZ_OVERLAY"));
+            rows.Add(RowOf("RIZZ_OVERLAY_POS"));
             rows.Add(RowOf("RIZZ_WARM_JOBS"));
             rows.Add(RowOf("RIZZ_WARM_MODE"));
             AddCard("Startup", rows);

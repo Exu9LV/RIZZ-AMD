@@ -34,7 +34,7 @@ namespace RizzAmd
                     ConfigStore.Load(dir, values, out gameExe, out customEnv, out consoleExplicit);
                     string overlayText = OverlayForm.Describe(values);
                     if (overlayText == null) return;
-                    Application.Run(new OverlayForm(overlayText, OverlayForm.FgConfigured(values)));
+                    Application.Run(new OverlayForm(overlayText, OverlayForm.FgConfigured(values), ConfigStore.Get(values, "RIZZ_OVERLAY_POS")));
                     return;
                 }
 

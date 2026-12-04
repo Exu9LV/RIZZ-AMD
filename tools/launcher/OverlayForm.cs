@@ -25,11 +25,13 @@ namespace RizzAmd
         private int _ticks;
         private bool _sawGame;
         private readonly bool _fgConfigured;
+        private readonly string _position;
 
-        public OverlayForm(string text, bool fgConfigured)
+        public OverlayForm(string text, bool fgConfigured, string position)
         {
             _text = text;
             _fgConfigured = fgConfigured;
+            _position = string.IsNullOrEmpty(position) ? "top-left" : position;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             TopMost = true;
@@ -67,8 +69,30 @@ namespace RizzAmd
                 TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
             int w = Math.Max(150, textSize.Width + 26);
             if (Size.Width != w) Size = new Size(w, 21);
+            PositionWindow();
+        }
+
+        private void PositionWindow()
+        {
             Rectangle wa = Screen.PrimaryScreen.WorkingArea;
-            Location = new Point(wa.Right - Width - 10, wa.Top + 348);
+            int x;
+            int y;
+            if (_position == "top-center")
+            {
+                x = wa.Left + (wa.Width - Width) / 2;
+                y = wa.Top + 34;
+            }
+            else if (_position == "under-hud")
+            {
+                x = wa.Right - Width - 10;
+                y = wa.Top + 348;
+            }
+            else
+            {
+                x = wa.Left + 8;
+                y = wa.Top + 34;
+            }
+            Location = new Point(x, y);
         }
 
         private void SetText(string text)
