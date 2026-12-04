@@ -1353,7 +1353,7 @@ namespace RizzAmd
                 string file = SaveArchive.Export(_root, DateTime.Now.ToString("yyyyMMdd-HHmmss"));
                 Log("exported save: " + file);
                 SetStatus("Save exported: " + Path.GetFileName(file), Theme.Success);
-                ShellOpen(Path.GetDirectoryName(file));
+                using (FolderBrowserForm f = new FolderBrowserForm(Path.GetDirectoryName(file))) f.ShowDialog(this);
             }
             catch (Exception ex)
             {

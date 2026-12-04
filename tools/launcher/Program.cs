@@ -25,6 +25,29 @@ namespace RizzAmd
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
 
+                if (args.Length > 0 && args[0] == "--browse")
+                {
+                    string dir = args.Length > 1 ? args[1] : AppDomain.CurrentDomain.BaseDirectory;
+                    string browseShot = args.Length > 3 && args[2] == "--shot" ? args[3] : null;
+                    using (FolderBrowserForm f = new FolderBrowserForm(dir))
+                    {
+                        if (browseShot != null)
+                        {
+                            f.Show();
+                            Application.DoEvents();
+                            System.Threading.Thread.Sleep(250);
+                            Application.DoEvents();
+                            using (Bitmap bmp = new Bitmap(f.ClientSize.Width, f.ClientSize.Height))
+                            {
+                                f.DrawToBitmap(bmp, new Rectangle(0, 0, bmp.Width, bmp.Height));
+                                bmp.Save(browseShot, ImageFormat.Png);
+                            }
+                            return;
+                        }
+                        Application.Run(f);
+                    }
+                    return;
+                }
                 if (args.Length > 0 && args[0] == "--overlay")
                 {
                     string dir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
