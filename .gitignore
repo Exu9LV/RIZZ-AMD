@@ -16,3 +16,6 @@ rizz_config.bat.bak
 
 # optional third-party engine binaries
 victory-revictory.exe
+
+# runtime shader cache
+/1/
