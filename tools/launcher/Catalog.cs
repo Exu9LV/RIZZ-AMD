@@ -137,7 +137,7 @@ namespace RizzAmd
 
             // ------------------------------------------------------------- display
             Tog("RIZZ_FRAMEGEN", "display", "Frame generation", "FSR 3.1.6 HUD-less 2x display FPS. Off = pure native, lowest latency.", "0");
-            Sel("RIZZ_WINDOW_MODE", "display", "Window mode", "Fullscreen covers the monitor with no frame; Borderless windowed just drops the frame. Applied after the game finishes loading.", "windowed",
+            Sel("RIZZ_WINDOW_MODE", "display", "Window mode", "Fullscreen covers the monitor with no frame; Borderless windowed just drops the frame. Manual only via Apply now - the runtime crashed when this was applied automatically.", "windowed",
                 new string[] { "windowed", "borderless-window", "borderless" },
                 new string[] { "Windowed", "Borderless windowed", "Fullscreen (borderless)" });
             Tog("VICTORY_FRAMEGEN_EMA", "display", "Frame-time smoothing", "EMA pacing keeps generated frames evenly spaced.", "1");

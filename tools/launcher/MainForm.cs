@@ -540,11 +540,15 @@ namespace RizzAmd
             applyMode.Click += delegate
             {
                 string mode = Val("RIZZ_WINDOW_MODE");
+                if (mode != "windowed" &&
+                    MessageBox.Show(this,
+                        "Changing the window mode on this runtime can crash the title (the swap chain does not survive the style change).\r\n\r\nContinue anyway?",
+                        "Window mode", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
                 bool ok = WindowMode.Apply(mode);
                 SetStatus(ok ? "Window mode applied: " + mode : "Game window not found - start the game first.", ok ? Theme.Success : Theme.Warn);
             };
             AddTextCard("Apply window mode",
-                "Apply now works while the game is running; the saved mode is applied automatically about 25 seconds after the window appears.",
+                "Manual only: the runtime crashed when the mode was applied automatically after loading. Save the game before trying a mode change.",
                 Theme.Text, new RzButton[] { applyMode }, 0);
 
             rows = new List<Row>();
@@ -1338,18 +1342,6 @@ namespace RizzAmd
                 psi.WorkingDirectory = _root;
                 Process.Start(psi);
                 StartOverlay();
-                string wmode = Val("RIZZ_WINDOW_MODE");
-                if (wmode.Length > 0 && wmode != "windowed")
-                {
-                    try
-                    {
-                        ProcessStartInfo wp = new ProcessStartInfo(Application.ExecutablePath, "--window " + wmode);
-                        wp.UseShellExecute = false;
-                        wp.CreateNoWindow = true;
-                        Process.Start(wp);
-                    }
-                    catch { }
-                }
                 SetStatus("Launching " + Path.GetFileName(_gameExe) + " \u2026", Theme.Success);
                 Timer t = new Timer();
                 t.Interval = 800;
