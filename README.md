@@ -38,7 +38,8 @@ The package ships a fully rebranded **RIZZ AMD launcher** (`rizz-amd.exe`) with 
 Every setting the runtime reads is available in the UI and persisted to disk, so you can tune the game exactly the way you want before it starts.
 
 - **My PC** — detects your CPU, GPU, VRAM, RAM, pagefile and Windows build, then **Auto configuration** picks the profile, worker counts and budgets for this exact machine.
-- **Game & Launch** — target executable, extra command-line arguments, intro skip, PC input, optional status overlay (FG/FSR strip while playing), shader warm-up jobs.
+- **Game & Launch** — target executable, extra command-line arguments, intro skip, optional status overlay (FG/FSR strip while playing), shader warm-up jobs.
+- **Controls** — the keyboard-as-gamepad map, mouse sensitivity and Y inversion, and the runtime hotkeys.
 - **Display & Frame Gen** — FSR 3.1.6 frame generation, EMA smoothing, look-ahead, submitted frames, HUD-less capture, tearing / VSync, frame-interval cap, FPS HUD and its corner.
 - **AMD & FSR** — FidelityFX upscaler, upscaler mode (the title's own vs FidelityFX), FidelityFX and render scale, FSR 4K mode, output resolution, RDNA shader paths, GPU adapter match and the D3D12 debug layer.
 - **Unified Memory** — the Xbox memory map next to your VRAM/RAM/pagefile, a fit verdict, and one-click console profiles (console model, matching budget preset, in-place title memory, copy-window size) plus the zero-copy UMA and renderer-port switches.

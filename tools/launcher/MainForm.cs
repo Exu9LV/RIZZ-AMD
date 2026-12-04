@@ -24,7 +24,7 @@ namespace RizzAmd
         private const int CardX = 22;
         private const int CardW = ContentW - 44;
 
-        private static readonly string[] DecimalKeys = { "VICTORY_AMBIENT", "VICTORY_AMBIENT_AIR", "VICTORY_AMBIENT_REFLECT", "VICTORY_FFX_SCALE", "VICTORY_RENDER_SCALE" };
+        private static readonly string[] DecimalKeys = { "VICTORY_AMBIENT", "VICTORY_AMBIENT_AIR", "VICTORY_AMBIENT_REFLECT", "VICTORY_FFX_SCALE", "VICTORY_RENDER_SCALE", "VICTORY_MOUSE_SENS" };
         private static readonly string[] NonPresetKeys = { "RIZZ_EXTRA_ARGS", "RIZZ_WARM_JOBS", "RIZZ_WARM_MODE" };
         private static readonly string[] NumericAutoKeys = { "VICTORY_INPLACE", "VICTORY_INPLACE_MB", "VICTORY_STAGE3_UMA_MAX_KB", "VICTORY_WINDOW_KB", "VICTORY_TEXTURE_BUDGET_MB" };
 
@@ -111,16 +111,16 @@ namespace RizzAmd
             _navHost.Paint += delegate(object s, PaintEventArgs e) { PaintNavHost(e.Graphics); };
             Controls.Add(_navHost);
 
-            int navY = 24;
+            int navY = 20;
             foreach (PageDef p in Catalog.Pages)
             {
-                RzNav n = new RzNav(p.Title, 224, 38);
+                RzNav n = new RzNav(p.Title, 224, 34);
                 n.Location = new Point(14, navY);
                 string id = p.Id;
                 n.Click += delegate { Navigate(id); };
                 _navHost.Controls.Add(n);
                 _navs.Add(n);
-                navY += 40;
+                navY += 36;
             }
 
             _header = new Panel();
@@ -324,6 +324,7 @@ namespace RizzAmd
 
             if (_pageId == "system") BuildSystemPage();
             else if (_pageId == "game") BuildGamePage();
+            else if (_pageId == "controls") BuildControlsPage();
             else if (_pageId == "display") BuildDisplayPage();
             else if (_pageId == "fsr") BuildFsrPage();
             else if (_pageId == "uma") BuildUmaPage();
@@ -381,16 +382,17 @@ namespace RizzAmd
             return r;
         }
 
-        private void AddTextCard(string title, string text, Color color, RzButton[] buttons, int minBodyHeight)
+        private void AddTextCard(string title, string text, Color color, RzButton[] buttons, int minBodyHeight, Font bodyFont = null)
         {
             Label l = new Label();
             l.AutoSize = false;
             l.BackColor = Theme.Card;
             l.ForeColor = color;
-            l.Font = Theme.Small;
+            Font f = bodyFont ?? Theme.Small;
+            l.Font = f;
             l.UseMnemonic = false;
             l.Text = text;
-            Size sz = TextRenderer.MeasureText(text, Theme.Small, new Size(784, 2000),
+            Size sz = TextRenderer.MeasureText(text, f, new Size(784, 2000),
                 TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
             int bodyH = Math.Max(minBodyHeight, sz.Height + 6);
             l.Size = new Size(784, bodyH);
@@ -486,6 +488,52 @@ namespace RizzAmd
             AddCard("Overlay & input", rows);
         }
 
+        private void BuildControlsPage()
+        {
+            List<Row> rows = new List<Row>();
+            rows.Add(RowOf("VICTORY_KBM_PC"));
+            rows.Add(RowOf("VICTORY_MOUSE_SENS"));
+            rows.Add(RowOf("VICTORY_MOUSE_INVERT_Y"));
+            AddCard("Mouse & keyboard", rows);
+
+            AddTextCard("Keyboard acts as the gamepad",
+                "The title only understands an Xbox pad. With PC keyboard & mouse enabled, the runtime translates:\r\n\r\n" +
+                "W A S D  or  I J K L  | left / right stick\r\n" +
+                "Arrow keys            | D-pad\r\n" +
+                "Enter, Backspace      | A / B\r\n" +
+                "X, Y                  | X / Y\r\n" +
+                "Q, E                  | left / right shoulder\r\n" +
+                "Z, C                  | left / right trigger\r\n" +
+                "Esc, Tab              | Menu / View\r\n\r\n" +
+                "A real XInput pad takes over as soon as one is connected.", Theme.Text,
+                new RzButton[0], 0, Theme.Mono);
+
+            AddNoteCard("Runtime hotkeys",
+                "F2 or ~   release or grab the mouse (mouse look)\r\n" +
+                "F3        telemetry HUD on or off\r\n\r\n" +
+                "Frame generation and FSR are read at startup, so set them in the launcher before Launch - the game has no in-game switch for them. " +
+                "The full list lives in docs\\controls.md.");
+        }
+
+        private void ApplyLowMemoryPlan(bool lowRes)
+        {
+            PresetDef safe = null;
+            foreach (PresetDef d in Catalog.Presets()) if (d.Key == "safe") safe = d;
+            if (safe == null) return;
+            foreach (KeyValuePair<string, string> kv in safe.Values) _values[kv.Key] = kv.Value;
+            _values["RIZZ_CONSOLE"] = "series-s";
+            _values["VICTORY_SEGMENT_TIGHT"] = "80";
+            _values["VICTORY_TEXTURE_KEEP_PERCENT"] = "40";
+            _values["VICTORY_TEXTURE_ROOM_PERCENT"] = "65";
+            _values["VICTORY_INPLACE"] = "3";
+            _values["VICTORY_WINDOW_KB"] = "64";
+            _values["VICTORY_UPSCALER"] = "7";
+            _values["VICTORY_RENDER_SCALE"] = lowRes ? "0.5" : "0.7";
+            _values["VICTORY_OUTPUT"] = lowRes ? "1280x720" : "";
+            _values["RIZZ_PROFILE"] = "custom";
+            RebuildPage();
+            SetStatus((lowRes ? "720p" : "16 GB") + " low-memory plan applied \u2014 press Launch or Save", Theme.Success);
+        }
         private void BuildFsrPage()
         {
             List<Row> rows = new List<Row>();
@@ -546,6 +594,16 @@ namespace RizzAmd
             AddTextCard("Fit for this PC",
                 "Recommended: " + recommended + "  \u00b7  selected: " + plan.ConsoleTitle + "\r\n" + plan.Body(), Theme.Text,
                 actions.ToArray(), 0);
+
+            RzButton ram16 = new RzButton("Apply 16 GB plan", BtnStyle.Accent, 190, 38);
+            ram16.Click += delegate { ApplyLowMemoryPlan(false); };
+            RzButton ram720 = new RzButton("Apply 720p plan", BtnStyle.Ghost, 190, 38);
+            ram720.Click += delegate { ApplyLowMemoryPlan(true); };
+            AddTextCard("Low memory plans",
+                "For 16 GB RAM machines and 8-12 GB cards: tight budgets, in-place memory and FidelityFX upscaling.\r\n" +
+                "16 GB plan keeps 1080p output at a 0.7 render scale; 720p plan renders 1280x720 at 0.5 for the biggest win.\r\n" +
+                "Keep the pagefile at 32-48 GB on an SSD - a console has no commit limit to hit.", Theme.Text,
+                new RzButton[] { ram16, ram720 }, 0);
 
             List<Row> rows = new List<Row>();
             rows.Add(RowOf("RIZZ_CONSOLE"));
@@ -1055,6 +1113,12 @@ namespace RizzAmd
                         System.Globalization.CultureInfo.InvariantCulture, out d))
                     {
                         SetStatus(o.Label + ": enter a number such as 0.75.", Theme.Danger);
+                        Navigate(o.Page);
+                        return false;
+                    }
+                    if (o.Key == "VICTORY_MOUSE_SENS" && (d < 0.05 || d > 10.0))
+                    {
+                        SetStatus(o.Label + ": use 0.05 to 10.", Theme.Danger);
                         Navigate(o.Page);
                         return false;
                     }

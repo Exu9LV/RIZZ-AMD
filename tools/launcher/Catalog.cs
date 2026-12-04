@@ -52,6 +52,7 @@ namespace RizzAmd
         {
             new PageDef("system",   "My PC",                "Detected hardware and one-click auto configuration."),
             new PageDef("game",     "Game & Launch",        "Pick the target executable and how the runtime starts."),
+            new PageDef("controls", "Controls",             "Keyboard, mouse and gamepad mapping."),
             new PageDef("display",  "Display & Frame Gen",  "Frame generation, pacing, sync and on-screen overlays."),
             new PageDef("fsr",      "AMD & FSR",            "FidelityFX upscaling, FSR 4K and RDNA shader paths."),
             new PageDef("uma",      "Unified Memory",       "Xbox memory model, zero-copy paths and pagefile fit."),
@@ -122,7 +123,9 @@ namespace RizzAmd
             // ---------------------------------------------------------------- game
             Txt("RIZZ_EXTRA_ARGS", "game", "Extra arguments", "Appended to the runtime command line (optional).", "");
             Tog("VICTORY_SKIP_INTRO", "game", "Skip intro videos", "Fast-forwards Bink boot clips; in-game videos play normally.", "0");
-            Tog("VICTORY_KBM_PC", "game", "PC keyboard & mouse", "Enables PC input bindings instead of a console pad.", "1");
+            Tog("VICTORY_KBM_PC", "controls", "PC keyboard & mouse", "Translates the keyboard into the gamepad the title expects.", "1");
+            TxtAuto("VICTORY_MOUSE_SENS", "controls", "Mouse sensitivity", "Look multiplier; empty = engine default (try 0.5 to 2.0).");
+            Tri("VICTORY_MOUSE_INVERT_Y", "controls", "Invert mouse Y", "Flips vertical look.");
             Tog("RIZZ_OVERLAY", "game", "Status overlay", "Small strip with FG / FSR status while the game runs.", "1");
             Num("RIZZ_WARM_JOBS", "game", "Shader warm-up jobs", "Parallel workers used by Warm Shaders and --warm.", "6", 1, 16, 1, "jobs");
             Sel("RIZZ_WARM_MODE", "game", "Warm-up scope", "Used = earlier runs (fast). All = every known pipeline (can take hours).", "used",

@@ -4,6 +4,9 @@
 
 - **New launcher `rizz-amd.exe`** replaces the old WPF launcher: nine pages exposing every runtime knob (display, quality, pipelines, memory, threads, upload, advanced), live hardware preflight, and a custom-painted dark UI with no external runtime requirement (.NET Framework 4.8, built into Windows).
 - **My PC page** — reads CPU cores/threads, GPU, VRAM, RAM, free virtual memory, pagefile and Windows build, then one-click **Auto configuration** picks the profile, worker counts, warm-up jobs and segment tightness for that machine (personal toggles and the game path are preserved).
+- **Controls page** — the keyboard-as-gamepad map, mouse sensitivity (`VICTORY_MOUSE_SENS`), Y inversion (`VICTORY_MOUSE_INVERT_Y`) and the runtime hotkeys, plus `docs/controls.md` (EN/RU). This build has no key-remapping system; the map is fixed.
+- **Low-memory plans** — one-click **16 GB** and **720p** plans on the Unified Memory page: tight budgets, Series S memory model, in-place memory and FidelityFX upscaling at 0.7 / 0.5 render scale.
+- **Frame generation is a startup setting** — the runtime has no in-game switch; the HUD reports `FG / X2 FG` FPS once it is on, and the status overlay shows the configured mode.
 - **Boost FPS preset** — low-FPS rescue: Safe budgets tightened further (`VICTORY_SEGMENT_TIGHT=80`, texture keep/room 40/65 %), in-place title memory, 64 KiB copy windows, Series S console model and FidelityFX upscaling at a 0.7 render scale. Also available as `rizz-amd.bat --boost`.
 - **Status overlay** — a small click-through strip shows the configured frame-generation and FSR mode while the game runs and closes with it (Game & Launch → Status overlay). The engine HUD already reports `FG / X2 FG` FPS when frame generation is on.
 - **Launch guard** — a second press on Launch no longer starts a second game instance.
